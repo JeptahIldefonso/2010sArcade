@@ -124,7 +124,13 @@ class SaveManager:
     # Cloud User Sessions (PostgreSQL via CloudSaveStore + LRU cache)
     # ------------------------------------------------------------------
 
-    def open_user_session(self, user_id: uuid.UUID, lease_id: uuid.UUID) -> dict[str, Any]:
+    def open_user_session(
+        self,
+        user_id: uuid.UUID,
+        lease_id: uuid.UUID,
+        *,
+        claim_lease: bool = True,
+    ) -> dict[str, Any]:
         if self._store is None:
             raise RuntimeError("CloudSaveStore is not configured for authenticated sessions")
 
@@ -150,15 +156,25 @@ class SaveManager:
                     is_session_start=True,
                 )
             else:
+                if (
+                    not claim_lease
+                    and record.active_lease_id is not None
+                    and record.active_lease_id != lease_id
+                ):
+                    raise LeaseConflictError(
+                        f"Stale lease {lease_id} for user {user_id}; "
+                        f"active is {record.active_lease_id}"
+                    )
                 village = copy.deepcopy(record.save_data)
                 village.setdefault("playerInfo", {})["pid"] = key
-                self._store.claim_lease(user_id, self._game_slug, lease_id)
-                self._store.maybe_backup_save(
-                    user_id,
-                    self._game_slug,
-                    village,
-                    is_session_start=True,
-                )
+                if claim_lease:
+                    self._store.claim_lease(user_id, self._game_slug, lease_id)
+                    self._store.maybe_backup_save(
+                        user_id,
+                        self._game_slug,
+                        village,
+                        is_session_start=True,
+                    )
 
             evicted: tuple[str, _CloudEntry] | None = None
             with self._meta_lock:

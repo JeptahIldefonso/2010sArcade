@@ -81,8 +81,13 @@ def user_lock(userid: str) -> threading.RLock:
     return get_save_manager().user_lock(userid)
 
 
-def open_user_session(user_id: uuid.UUID, lease_id: uuid.UUID) -> dict[str, Any]:
-    return get_save_manager().open_user_session(user_id, lease_id)
+def open_user_session(
+    user_id: uuid.UUID,
+    lease_id: uuid.UUID,
+    *,
+    claim_lease: bool = True,
+) -> dict[str, Any]:
+    return get_save_manager().open_user_session(user_id, lease_id, claim_lease=claim_lease)
 
 
 def open_guest_session(guest_id: str) -> dict[str, Any]:

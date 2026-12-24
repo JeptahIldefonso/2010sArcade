@@ -89,11 +89,11 @@ for _sig_name in ("SIGTERM", "SIGINT"):
         signal.signal(_sig, _graceful_shutdown)
 
 
-def _authenticate() -> tuple[VerifiedSession, str]:
+def _authenticate(*, claim_lease: bool = False) -> tuple[VerifiedSession, str]:
     token = request.cookies.get(SESSION_COOKIE_NAME)
     verified = verify_session_token(token)
     if verified.mode == "user":
-        open_user_session(verified.user_id, verified.lease_id)
+        open_user_session(verified.user_id, verified.lease_id, claim_lease=claim_lease)
         return verified, str(verified.user_id)
     open_guest_session(verified.guest_id)
     return verified, verified.guest_id
@@ -121,7 +121,7 @@ def healthz() -> tuple[Any, int]:
 @app.route("/ruffle.html", methods=["GET"])
 def ruffle() -> Any:
     try:
-        verified, active_uid = _authenticate()
+        verified, active_uid = _authenticate(claim_lease=True)
     except SessionAuthError as exc:
         return _auth_error(exc)
     except LeaseConflictError as exc:
@@ -220,7 +220,7 @@ def get_game_config_response() -> Any:
 )
 def get_player_info_response() -> tuple[Any, int]:
     try:
-        _verified, active_uid = _authenticate()
+        _verified, active_uid = _authenticate(claim_lease=True)
     except SessionAuthError as exc:
         return _auth_error(exc)
     except LeaseConflictError as exc:
@@ -266,7 +266,7 @@ def flash_sync_error_response() -> Any:
 )
 def command_response() -> tuple[Any, int]:
     try:
-        verified, active_uid = _authenticate()
+        verified, active_uid = _authenticate(claim_lease=False)
     except SessionAuthError as exc:
         return _auth_error(exc)
     except LeaseConflictError as exc:

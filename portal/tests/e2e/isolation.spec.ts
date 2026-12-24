@@ -63,6 +63,10 @@ async function routeGameProxy(context: BrowserContext) {
   await context.route("**/games/social_empires/**", async (route) => {
     const req = route.request();
     const url = new URL(req.url());
+    if (url.pathname.startsWith("/api/")) {
+      await route.continue();
+      return;
+    }
     const upstreamPath = url.pathname.replace(/^\/games\/social_empires/, "") || "/";
     const upstreamUrl = `${SE_BASE}${upstreamPath}${url.search}`;
     const response = await route.fetch({ url: upstreamUrl });
@@ -135,6 +139,7 @@ test.describe("2010s Arcade — Slice 1D E2E Smoke & Isolation", () => {
     expect(
       dbState.call_log.some((entry: { user_id: string }) => entry.user_id.startsWith("guest_")),
     ).toBe(false);
+    await context.unrouteAll({ behavior: "ignoreErrors" });
   });
 
   test("Account A and Account B have isolated persistent saves across reloads", async ({

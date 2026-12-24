@@ -1,9 +1,9 @@
 # STATE.md — 2010s Arcade Ground Truth (ADR-Lite)
 
 ## Current Slice
-- **Active Slice:** **Slice 1D** — Playwright E2E 2-account isolation + guest unsaved check + stale-tab fencing.
-- **Completed Slices:** **Slice 0A (Tier 0 Dual-Protocol Spike)**, **Slice 1A** (SQL schema + RLS + `cloud-save-py` JWKS), **Slice 1B** (Next.js portal + Google OAuth + Guest banner + Caddy proxy + sliding cookie), **Slice 1C** (`social_empires` multi-user + ephemeral guest refactor + LRU write-behind cache + `active_lease_id` fencing + read-only container root).
-- **Next Slices (Atomic):** 1D (Playwright E2E 2-account isolation + guest unsaved check + stale-tab fencing).
+- **Active Slice:** **Slice 1 Complete (1A–1D verified)** — Ready for Slice 2 (production Caddy/TLS + Cloudflare R2 asset upload + live Supabase E2E).
+- **Completed Slices:** **Slice 0A (Tier 0 Dual-Protocol Spike)**, **Slice 1A** (SQL schema + RLS + `cloud-save-py` JWKS), **Slice 1B** (Next.js portal + Google OAuth + Guest banner + Caddy proxy + sliding cookie), **Slice 1C** (`social_empires` multi-user + ephemeral guest refactor + LRU write-behind cache + `active_lease_id` fencing + read-only container root), **Slice 1D** (Playwright E2E 2-account isolation + guest zero-DB + stale-tab `409` fencing).
+- **Next Slices (Atomic):** Deploy / R2 offload / live Supabase OAuth + PostgreSQL smoke check, then `empires_and_allies` (PyAMF/AMF3).
 
 ## Slice 0A Findings (2026-12-25, Ruffle `0.9.0-nightly.2026.12.24`)
 - **Decision Locked:** **Web Ruffle** (self-hosted nightly) + Python `normalize_ruffle_amf` shim for PyAMF backends.
