@@ -1,0 +1,23 @@
+# Same-origin reverse proxy for 2010s Arcade
+# Routes / -> Next.js portal and /games/<slug>/* -> game containers
+# Preserves HttpOnly; SameSite=Lax; Secure cookies on a single origin.
+
+localhost {
+    encode gzip zstd
+
+    # Game container route (placeholder upstream in Slice 1B; swapped to social_empires in Slice 1C)
+    handle_path /games/social_empires/* {
+        reverse_proxy {$SOCIAL_EMPIRES_UPSTREAM:social-empires:5055} {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
+    # Portal (Next.js App Router)
+    handle {
+        reverse_proxy {$PORTAL_UPSTREAM:portal:3000} {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+}

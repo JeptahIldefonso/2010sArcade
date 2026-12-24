@@ -1,0 +1,40 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      PORTAL_UPSTREAM: portal:3000
+      SOCIAL_EMPIRES_UPSTREAM: social-empires:5055
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - portal
+      - social-empires
+
+  portal:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run build && npm run start"
+    environment:
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-https://example.supabase.co}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-replace-me}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-replace-with-64-hex-chars}
+    volumes:
+      - ./portal:/app
+    expose:
+      - "3000"
+
+  # Placeholder upstream for Slice 1B; replaced with multi-user social_empires in Slice 1C.
+  social-empires:
+    image: hashicorp/http-echo:1.0
+    command: ["-listen=:5055", "-text=social_empires upstream placeholder (Slice 1B)"]
+    expose:
+      - "5055"
+
+volumes:
+  caddy_data:
+  caddy_config:
