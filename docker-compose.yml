@@ -28,10 +28,21 @@ services:
     expose:
       - "3000"
 
-  # Placeholder upstream for Slice 1B; replaced with multi-user social_empires in Slice 1C.
   social-empires:
-    image: hashicorp/http-echo:1.0
-    command: ["-listen=:5055", "-text=social_empires upstream placeholder (Slice 1B)"]
+    build:
+      context: .
+      dockerfile: games/social_empires/Dockerfile
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "5055"
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-replace-with-64-hex-chars}
+      DATABASE_URL: ${DATABASE_URL:-}
+      STATIC_ASSETS_BASE_URL: ${STATIC_ASSETS_BASE_URL:-}
+      SAVE_FLUSH_INTERVAL_SECONDS: "30"
+      GUEST_SESSION_TTL_SECONDS: "1800"
     expose:
       - "5055"
 

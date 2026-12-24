@@ -1,0 +1,325 @@
+"""Multi-user, read-only-root Flask backend for Social Empires (2010s Arcade Slice 1C)."""
+
+from __future__ import annotations
+
+import atexit
+import json
+import os
+import signal
+import sys
+from typing import Any
+
+from arcade_auth import (
+    SESSION_COOKIE_NAME,
+    SessionAuthError,
+    VerifiedSession,
+    verify_session_token,
+)
+from bundle import ASSETS_DIR, STUB_DIR, TEMPLATES_DIR
+from cloud_save_py.store import CloudSaveStore, LeaseConflictError
+from command import command
+from constants import Constant
+from engine import timestamp_now
+from flask import (
+    Flask,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+)
+from get_game_config import get_game_config
+from get_player_info import get_neighbor_info, get_player_info
+from quests import get_quest_map
+from save_manager import SaveManager
+from sessions import (
+    configure_save_manager,
+    fb_friends_str,
+    get_initial_village,
+    get_save_manager,
+    open_guest_session,
+    open_user_session,
+    save_info,
+    user_lock,
+)
+from version import version_name
+
+DEFAULT_GAME_VERSION = "SocialEmpires0926bsec.swf"
+DEFAULT_PORT = 5055
+STATIC_ASSETS_BASE_URL = os.environ.get("STATIC_ASSETS_BASE_URL", "").rstrip("/")
+RUFFLE_JS_URL = os.environ.get("RUFFLE_JS_URL", "https://unpkg.com/@ruffle-rs/ruffle/ruffle.js")
+
+app = Flask(__name__, template_folder=TEMPLATES_DIR)
+
+
+def _init_runtime_manager() -> None:
+    database_url = os.environ.get("DATABASE_URL")
+    if not database_url:
+        return
+    import psycopg  # type: ignore[import-not-found]
+
+    conn = psycopg.connect(database_url, autocommit=False)
+    store = CloudSaveStore(conn)
+    flush_interval = float(os.environ.get("SAVE_FLUSH_INTERVAL_SECONDS", "30"))
+    guest_ttl = float(os.environ.get("GUEST_SESSION_TTL_SECONDS", "1800"))
+    max_users = int(os.environ.get("SAVE_CACHE_MAX_USERS", "256"))
+    manager = SaveManager(
+        store=store,
+        initial_village=get_initial_village(),
+        game_slug="social_empires",
+        max_users=max_users,
+        flush_interval_s=flush_interval,
+        guest_ttl_s=guest_ttl,
+        start_flusher=True,
+    )
+    configure_save_manager(manager)
+
+
+def _graceful_shutdown(*_args: object) -> None:
+    try:
+        get_save_manager().shutdown()
+    except Exception as exc:  # noqa: BLE001  # pragma: no cover - best-effort shutdown log
+        print(f"[social_empires] shutdown flush error: {exc}", file=sys.stderr)
+
+
+atexit.register(_graceful_shutdown)
+for _sig_name in ("SIGTERM", "SIGINT"):
+    _sig = getattr(signal, _sig_name, None)
+    if _sig is not None:
+        signal.signal(_sig, _graceful_shutdown)
+
+
+def _authenticate() -> tuple[VerifiedSession, str]:
+    token = request.cookies.get(SESSION_COOKIE_NAME)
+    verified = verify_session_token(token)
+    if verified.mode == "user":
+        open_user_session(verified.user_id, verified.lease_id)
+        return verified, str(verified.user_id)
+    open_guest_session(verified.guest_id)
+    return verified, verified.guest_id
+
+
+def _auth_error(exc: SessionAuthError) -> tuple[Any, int]:
+    return (jsonify({"result": "error", "error": str(exc)}), 401)
+
+
+def _lease_conflict_error(exc: LeaseConflictError) -> tuple[Any, int]:
+    return (jsonify({"result": "error", "error": "lease_conflict", "detail": str(exc)}), 409)
+
+
+##########
+# ROUTES #
+##########
+
+
+@app.route("/healthz", methods=["GET"])
+def healthz() -> tuple[Any, int]:
+    return (jsonify({"status": "ok", "game": "social_empires"}), 200)
+
+
+@app.route("/", methods=["GET"])
+@app.route("/ruffle.html", methods=["GET"])
+def ruffle() -> Any:
+    try:
+        verified, active_uid = _authenticate()
+    except SessionAuthError as exc:
+        return _auth_error(exc)
+    except LeaseConflictError as exc:
+        return _lease_conflict_error(exc)
+
+    game_version = os.environ.get("GAME_VERSION", DEFAULT_GAME_VERSION)
+    with user_lock(active_uid):
+        info = save_info(active_uid)
+    return render_template(
+        "ruffle.html",
+        save_info=info,
+        friendsInfo=fb_friends_str(active_uid),
+        serverTime=timestamp_now(),
+        version=version_name,
+        GAMEVERSION=game_version,
+        RUFFLE_JS_URL=RUFFLE_JS_URL,
+        IS_GUEST=(verified.mode == "guest"),
+    )
+
+
+@app.route("/crossdomain.xml")
+def crossdomain() -> Any:
+    return send_from_directory(STUB_DIR, "crossdomain.xml")
+
+
+@app.route("/img/<path:path>")
+def images(path: str) -> Any:
+    return send_from_directory(os.path.join(TEMPLATES_DIR, "img"), path)
+
+
+@app.route("/css/<path:path>")
+def css(path: str) -> Any:
+    return send_from_directory(os.path.join(TEMPLATES_DIR, "css"), path)
+
+
+## GAME STATIC (read-only local assets or Cloudflare R2 redirect — zero disk writes)
+
+
+@app.route("/default01.static.socialpointgames.com/static/socialempires/swf/05122012_projectiles.swf")
+def similar_05122012_projectiles() -> Any:
+    return send_from_directory(os.path.join(ASSETS_DIR, "swf"), "20130417_projectiles.swf")
+
+
+@app.route(
+    "/default01.static.socialpointgames.com/static/socialempires/swf/05122012_magicParticles.swf"
+)
+def similar_05122012_magicParticles() -> Any:
+    return send_from_directory(os.path.join(ASSETS_DIR, "swf"), "20131010_magicParticles.swf")
+
+
+@app.route("/default01.static.socialpointgames.com/static/socialempires/swf/05122012_dynamic.swf")
+def similar_05122012_dynamic() -> Any:
+    return send_from_directory(os.path.join(ASSETS_DIR, "swf"), "120608_dynamic.swf")
+
+
+@app.route("/default01.static.socialpointgames.com/static/socialempires/<path:path>")
+def static_assets_loader(path: str) -> Any:
+    local_candidate = os.path.join(ASSETS_DIR, path)
+    if os.path.isfile(local_candidate):
+        return send_from_directory(ASSETS_DIR, path)
+    if STATIC_ASSETS_BASE_URL:
+        return redirect(f"{STATIC_ASSETS_BASE_URL}/{path}", code=302)
+    return ("", 404)
+
+
+## GAME DYNAMIC (cookie-authenticated; raw browser USERID is never trusted)
+
+
+@app.route(
+    "/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/track_game_status.php",
+    methods=["POST"],
+)
+def track_game_status_response() -> tuple[str, int]:
+    try:
+        _authenticate()
+    except SessionAuthError as exc:
+        return (str(exc), 401)
+    return ("", 200)
+
+
+@app.route(
+    "/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/get_game_config.php",
+    methods=["GET", "POST"],
+)
+def get_game_config_response() -> Any:
+    try:
+        _authenticate()
+    except SessionAuthError as exc:
+        return _auth_error(exc)
+    return get_game_config()
+
+
+@app.route(
+    "/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/get_player_info.php",
+    methods=["POST"],
+)
+def get_player_info_response() -> tuple[Any, int]:
+    try:
+        _verified, active_uid = _authenticate()
+    except SessionAuthError as exc:
+        return _auth_error(exc)
+    except LeaseConflictError as exc:
+        return _lease_conflict_error(exc)
+
+    target_user = request.values.get("user")
+    map_num = int(request.values["map"]) if "map" in request.values else 0
+
+    with user_lock(active_uid):
+        if target_user is None:
+            return (get_player_info(active_uid), 200)
+        if target_user in (
+            Constant.NEIGHBOUR_ARTHUR_GUINEVERE_1,
+            Constant.NEIGHBOUR_ARTHUR_GUINEVERE_2,
+            Constant.NEIGHBOUR_ARTHUR_GUINEVERE_3,
+        ):
+            return (get_neighbor_info(target_user, map_num), 200)
+        if target_user.startswith("100000"):
+            return (get_quest_map(target_user), 200)
+        return (get_neighbor_info(target_user, map_num), 200)
+
+
+@app.route(
+    "/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/sync_error_track.php",
+    methods=["POST"],
+)
+def sync_error_track_response() -> tuple[str, int]:
+    try:
+        _authenticate()
+    except SessionAuthError as exc:
+        return (str(exc), 401)
+    return ("", 200)
+
+
+@app.route("/null")
+def flash_sync_error_response() -> Any:
+    return redirect("/games/social_empires/ruffle.html")
+
+
+@app.route(
+    "/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/command.php",
+    methods=["POST"],
+)
+def command_response() -> tuple[Any, int]:
+    try:
+        verified, active_uid = _authenticate()
+    except SessionAuthError as exc:
+        return _auth_error(exc)
+    except LeaseConflictError as exc:
+        return _lease_conflict_error(exc)
+
+    data_str = request.values["data"]
+    if len(data_str) < 65 or data_str[64] != ";":
+        return (jsonify({"result": "error", "error": "invalid_payload"}), 400)
+    data = json.loads(data_str[65:])
+
+    manager = get_save_manager()
+    try:
+        with user_lock(active_uid):
+            command(active_uid, data)
+            if verified.mode == "user":
+                # Validate active tab lease fencing against backing store on write.
+                manager.flush_user(active_uid)
+    except LeaseConflictError as exc:
+        return _lease_conflict_error(exc)
+
+    return ({"result": "success"}, 200)
+
+
+@app.route(
+    "/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/get_continent_ranking.php"
+)
+def get_continent_ranking_response() -> Any:
+    try:
+        _authenticate()
+    except SessionAuthError as exc:
+        return _auth_error(exc)
+
+    return {
+        "world_id": 0,
+        "continent": [
+            {"posicion": 0, "nivel": 1, "user_id": 1111},
+            {"posicion": 1, "nivel": 0},
+            {"posicion": 2, "nivel": 0},
+            {"posicion": 3, "nivel": 0},
+            {"posicion": 4, "nivel": 0},
+            {"posicion": 5, "nivel": 0},
+            {"posicion": 6, "nivel": 0},
+            {"posicion": 7, "nivel": 0},
+        ],
+    }
+
+
+########
+# MAIN #
+########
+
+if __name__ == "__main__":
+    _init_runtime_manager()
+    bind_host = os.environ.get("HOST", "0.0.0.0")
+    bind_port = int(os.environ.get("PORT", str(DEFAULT_PORT)))
+    app.run(host=bind_host, port=bind_port, debug=False, threaded=True)

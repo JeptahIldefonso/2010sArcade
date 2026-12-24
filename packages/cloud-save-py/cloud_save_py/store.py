@@ -116,6 +116,32 @@ class CloudSaveStore:
             updated_at=row[2],
         )
 
+    def claim_lease(
+        self,
+        user_id: uuid.UUID,
+        game_slug: str,
+        lease_id: uuid.UUID,
+        *,
+        now: datetime | None = None,
+    ) -> uuid.UUID:
+        """Atomically claim `active_lease_id` for a newly opened tab, fencing stale tabs."""
+        uid = _require_user_uuid(user_id)
+        timestamp = _utc_now(now)
+        with self._conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE public.game_saves
+                SET active_lease_id = %s,
+                    updated_at = %s
+                WHERE user_id = %s AND game_slug = %s
+                RETURNING active_lease_id
+                """,
+                (lease_id, timestamp, str(uid), game_slug),
+            )
+            cur.fetchone()
+        self._conn.commit()
+        return lease_id
+
     def write_save(
         self,
         user_id: uuid.UUID,
