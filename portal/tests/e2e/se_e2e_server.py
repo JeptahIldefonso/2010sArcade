@@ -6,6 +6,7 @@ import copy
 import os
 import sys
 import threading
+import types
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,6 +27,39 @@ os.environ.setdefault(
     "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
 )
 os.environ.setdefault("RUFFLE_JS_URL", "about:blank")
+
+
+class _GameConfigStub(types.ModuleType):
+    """Minimal stand-in for game data JSON that is not redistributed in git."""
+
+    def get_game_config(self) -> dict[str, Any]:
+        return {"expansion_prices": {}, "globals": {"GRAVEYARD_POTIONS": {}}}
+
+    def game_config(self) -> dict[str, Any]:
+        return self.get_game_config()
+
+    def get_xp_from_level(self, level: int) -> int:
+        return 0
+
+    def get_level_from_xp(self, xp: int) -> int:
+        return 0
+
+    def get_attribute_from_item_id(self, item_id: int, attribute_name: str) -> Any:
+        return None
+
+    def get_name_from_item_id(self, item_id: int) -> str:
+        return f"item_{item_id}"
+
+    def get_item_from_subcat_functional(self, subcat_functional: int) -> dict[str, Any]:
+        return {"name": f"item_{subcat_functional}"}
+
+    def get_attribute_from_mission_id(self, mission_id: int, attribute_name: str) -> Any:
+        return None
+
+
+# The E2E isolation suite exercises auth, lease fencing, and persistence boundaries.
+# Real game config data is excluded from the repo, so stub it before importing the app.
+sys.modules["get_game_config"] = _GameConfigStub("get_game_config")
 
 import server  # noqa: E402
 import sessions  # noqa: E402
