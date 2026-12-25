@@ -47,7 +47,15 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+.vs/
+TestResults/
+*.trx
+.coverage
+htmlcov/
 .gemini/
+.impeccable/hook.cache.json
+.impeccable/hook.pending.json
+.impeccable/config.local.json
 
 # Supabase CLI local state
 supabase/.branches/

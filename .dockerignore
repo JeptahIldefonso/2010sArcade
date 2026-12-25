@@ -1,0 +1,40 @@
+# VCS & secrets
+.git
+.github
+.gemini
+.env
+.env.*
+
+# Non-backend directories (context is repo root for games/social_empires/Dockerfile)
+portal
+proxy
+supabase
+brain
+docs
+.impeccable
+*.md
+
+# Virtualenvs, caches, and build/test artifacts
+**/.venv
+**/venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/*.egg-info
+**/node_modules
+**/.next
+**/test-results
+**/playwright-report
+**/coverage
+**/.DS_Store
+**/Thumbs.db
+*.log
+
+# Unused game dev/test/build files (keep assets/, config/, mods/, stub/, templates/, villages/)
+packages/cloud-save-py/tests
+games/social_empires/tests
+games/social_empires/tools
+games/social_empires/build
+games/social_empires/distr

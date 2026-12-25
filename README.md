@@ -43,12 +43,12 @@ Caddy gateway (proxy/Caddyfile)
 ```text
 portal/                        Next.js 15 App Router portal (TypeScript, Vitest, Playwright)
 packages/cloud-save-py/        Shared Python JWKS verifier + PostgreSQL save adapter
-games/social_empires/          Dockerized Flask backend for Social Empires (GPL-3.0)
+games/                         Dockerized preservation backends
 supabase/                      Schema migration with RLS policies + RLS test script
 proxy/                         Caddy same-origin gateway configuration
-brain/, .impeccable/           Decision log, design system, review captures, surface briefs
-DESIGN.md, PRODUCT.md,         Design system, product brief, parked ideas, and engineering
-BACKLOG.md, AGENTS.md          constitution
+docs/                          Design system, product brief, and deployment runbook
+brain/, .impeccable/           Decision log, review captures, surface briefs
+BACKLOG.md, AGENTS.md          Parked ideas and engineering constitution
 ```
 
 ## Tech stack
@@ -164,8 +164,9 @@ The portal, save adapter, and Playwright checks run on every push and pull reque
 
 ## Design & project docs
 
-- [`DESIGN.md`](DESIGN.md) — Editorial paper-and-ink design system, tokens, and components
-- [`PRODUCT.md`](PRODUCT.md) — Product brief, brand commitments, and accessibility targets
+- [`docs/DESIGN.md`](docs/DESIGN.md) — Editorial paper-and-ink design system, tokens, and components
+- [`docs/PRODUCT.md`](docs/PRODUCT.md) — Product brief, brand commitments, and accessibility targets
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — Production deployment runbook
 - [`brain/STATE.md`](brain/STATE.md) — Current delivery state and evidence
 - [`BACKLOG.md`](BACKLOG.md) — Parked ideas and the game rollout queue
 - [`AGENTS.md`](AGENTS.md) — Engineering constitution and verification tiers

@@ -1,0 +1,89 @@
+name: Nightly Encrypted DB Backup
+
+on:
+  schedule:
+    # Daily at 03:23 UTC (off-hour to reduce GitHub Actions cron jitter).
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Encrypted pg_dump backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Validate required secrets
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DATABASE_URL}" ]; then
+            echo "::error::Missing required GitHub secret: DATABASE_URL (use Supabase Session Pooler URI on port 5432, IPv4-compatible)."
+            exit 1
+          fi
+          if [ -z "${BACKUP_PASSPHRASE}" ]; then
+            echo "::error::Missing required GitHub secret: BACKUP_PASSPHRASE."
+            exit 1
+          fi
+
+      - name: Install PostgreSQL 17 client
+        run: |
+          set -euo pipefail
+          sudo install -d -m 0755 /etc/apt/keyrings
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+            | sudo gpg --dearmor --yes -o /etc/apt/keyrings/postgresql.gpg
+          echo "deb [signed-by=/etc/apt/keyrings/postgresql.gpg] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-client-17
+          /usr/lib/postgresql/17/bin/pg_dump --version
+
+      - name: Stream pg_dump directly into GPG (no plaintext on disk)
+        id: backup
+        shell: bash
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          backup_file="arcade-db-${timestamp}.dump.gpg"
+          trap 'rm -f "$backup_file"' ERR
+
+          # --schema=public avoids Supabase-managed auth/storage/realtime schemas.
+          # Omit --no-acl so strict REVOKE ALL / GRANT SELECT rules are preserved.
+          /usr/lib/postgresql/17/bin/pg_dump \
+            --dbname="${DATABASE_URL}" \
+            --format=custom \
+            --schema=public \
+            --no-owner \
+            | gpg \
+                --batch \
+                --yes \
+                --pinentry-mode loopback \
+                --symmetric \
+                --cipher-algo AES256 \
+                --passphrase-fd 3 \
+                --output "${backup_file}" \
+                3< <(printf '%s' "${BACKUP_PASSPHRASE}")
+
+          test -s "${backup_file}"
+          echo "timestamp=${timestamp}" >> "${GITHUB_OUTPUT}"
+          echo "file=${backup_file}" >> "${GITHUB_OUTPUT}"
+          echo "size_bytes=$(wc -c < "${backup_file}")" >> "${GITHUB_OUTPUT}"
+
+      - name: Upload encrypted backup artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: arcade-db-backup-${{ steps.backup.outputs.timestamp }}
+          path: ${{ steps.backup.outputs.file }}
+          retention-days: 14
+          if-no-files-found: error
