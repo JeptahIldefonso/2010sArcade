@@ -2,6 +2,17 @@ import { JWKSVerifier } from "@/lib/jwks";
 import { handleGameLaunch } from "@/lib/launch";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+const verifierCache = new Map<string, JWKSVerifier>();
+
+function getJWKSVerifier(supabaseUrl: string): JWKSVerifier {
+  let verifier = verifierCache.get(supabaseUrl);
+  if (!verifier) {
+    verifier = new JWKSVerifier(supabaseUrl);
+    verifierCache.set(supabaseUrl, verifier);
+  }
+  return verifier;
+}
+
 export async function POST(
   request: Request,
   context: { params: Promise<{ slug: string }> },
@@ -31,7 +42,7 @@ export async function POST(
     }
   }
 
-  const verifier = new JWKSVerifier(supabaseUrl);
+  const verifier = getJWKSVerifier(supabaseUrl);
   return handleGameLaunch(request, slug, {
     secretKeyHex,
     verifier,

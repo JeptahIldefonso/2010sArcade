@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 SESSION_COOKIE_NAME = "arcade_session"
+SESSION_TTL_SECONDS = 60 * 60 * 24  # 24h sliding window
 
 _HEX_64_RE = re.compile(r"^[0-9a-f]{64}$", re.IGNORECASE)
 _GUEST_ID_RE = re.compile(r"^guest_[0-9a-f]{24,}$")
@@ -111,3 +112,49 @@ def verify_session_token(
         return GuestSession(mode="guest", guest_id=guest_id, exp=int(exp))
 
     raise SessionAuthError("Unknown session mode")
+
+
+def sign_session_token(
+    session: VerifiedSession,
+    *,
+    secret_key_hex: str | None = None,
+    at_seconds: int | None = None,
+) -> str:
+    now = int(time.time()) if at_seconds is None else at_seconds
+    exp = now + SESSION_TTL_SECONDS
+    payload: dict[str, object]
+    if session.mode == "user":
+        payload = {
+            "mode": "user",
+            "userId": str(session.user_id),
+            "leaseId": str(session.lease_id),
+            "exp": exp,
+        }
+    else:
+        payload = {
+            "mode": "guest",
+            "guestId": session.guest_id,
+            "exp": exp,
+        }
+    key = _parse_secret_key(secret_key_hex)
+    encoded_payload = _b64url_encode(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+    signature = _b64url_encode(
+        hmac.new(key, encoded_payload.encode("utf-8"), hashlib.sha256).digest()
+    )
+    return f"{encoded_payload}.{signature}"
+
+
+def build_session_cookie_header(
+    signed_token: str,
+    max_age_seconds: int = SESSION_TTL_SECONDS,
+) -> str:
+    return "; ".join(
+        [
+            f"{SESSION_COOKIE_NAME}={signed_token}",
+            "HttpOnly",
+            "SameSite=Lax",
+            "Secure",
+            "Path=/",
+            f"Max-Age={max_age_seconds}",
+        ]
+    )

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 import random
+import sys
 import threading
 import time
 import uuid
@@ -135,6 +136,7 @@ class SaveManager:
             raise RuntimeError("CloudSaveStore is not configured for authenticated sessions")
 
         key = str(user_id)
+        evicted: tuple[str, _CloudEntry] | None = None
         with self.user_lock(key):
             with self._meta_lock:
                 existing = self._cloud_cache.get(key)
@@ -176,7 +178,6 @@ class SaveManager:
                         is_session_start=True,
                     )
 
-            evicted: tuple[str, _CloudEntry] | None = None
             with self._meta_lock:
                 self._cloud_cache[key] = _CloudEntry(
                     user_id=user_id,
@@ -188,10 +189,12 @@ class SaveManager:
                 if len(self._cloud_cache) > self._max_users:
                     evicted = self._cloud_cache.popitem(last=False)
 
-            if evicted is not None:
+        if evicted is not None:
+            # Flush outside `key`'s lock to avoid deadlock while serializing on `evicted[0]`.
+            with self.user_lock(evicted[0]):
                 self._flush_entry_unlocked(evicted[1], raise_on_conflict=False)
 
-            return village
+        return village
 
     # ------------------------------------------------------------------
     # Guest Sessions (Strictly In-Memory, TTL-Evicted, ZERO DB calls)
@@ -214,8 +217,7 @@ class SaveManager:
                 self._guest_cache[guest_id] = _GuestEntry(guest_id=guest_id, data=village)
                 self._guest_cache.move_to_end(guest_id)
                 while len(self._guest_cache) > self._max_guests:
-                    old_key, _ = self._guest_cache.popitem(last=False)
-                    self._user_locks.pop(old_key, None)
+                    self._guest_cache.popitem(last=False)
                 return village
 
     def evict_expired_guests(self) -> int:
@@ -229,7 +231,6 @@ class SaveManager:
             ]
             for gid in expired:
                 self._guest_cache.pop(gid, None)
-                self._user_locks.pop(gid, None)
                 removed += 1
         return removed
 
@@ -294,7 +295,9 @@ class SaveManager:
             )
         except LeaseConflictError:
             with self._meta_lock:
-                self._cloud_cache.pop(str(entry.user_id), None)
+                cache_key = str(entry.user_id)
+                if self._cloud_cache.get(cache_key) is entry:
+                    self._cloud_cache.pop(cache_key, None)
             if raise_on_conflict:
                 raise
             return False
@@ -326,8 +329,11 @@ class SaveManager:
 
     def _flush_loop(self) -> None:
         while not self._stop_event.wait(self._flush_interval_s):
-            self.evict_expired_guests()
-            self.flush_all()
+            try:
+                self.evict_expired_guests()
+                self.flush_all()
+            except Exception as exc:  # noqa: BLE001 - keep flusher thread alive on transient errors
+                print(f"[social_empires] background flush error: {exc}", file=sys.stderr)
 
     def shutdown(self) -> None:
         self._stop_event.set()

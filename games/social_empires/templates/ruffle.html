@@ -13,9 +13,18 @@
     <body style="font-family: 'lucida grande',tahoma,verdana,arial,sans-serif">
     <center>
         <!-- SESSION HEADER -->
+        {% if IS_GUEST %}
+        <div id="guest-caution-banner" role="status" aria-live="polite" style="width: 760px; margin-top: 16px; padding: 8px 12px; background: #fff3cd; border: 1px solid #d39e00; color: #533f03; font-size: 10pt;">
+            Playing as Guest — progress will not be saved. Sign in with Google to save your progress to the cloud.
+        </div>
+        {% endif %}
         <div id="header" style="width: 760px; margin-top: 50px;">
             <div id="session" style="float: right;">
+                {% if IS_GUEST %}
+                <p style="display:inline">Playing as <b>Guest</b> lvl {{save_info.level}}</p>
+                {% else %}
                 <p style="display:inline">Logged in as <b>{{save_info.name}}</b> lvl {{save_info.level}} (<a href="/">logout</a>)</p>
+                {% endif %}
             </div>
         </div>
         <br>

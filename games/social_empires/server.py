@@ -13,6 +13,8 @@ from arcade_auth import (
     SESSION_COOKIE_NAME,
     SessionAuthError,
     VerifiedSession,
+    build_session_cookie_header,
+    sign_session_token,
     verify_session_token,
 )
 from bundle import ASSETS_DIR, STUB_DIR, TEMPLATES_DIR
@@ -22,6 +24,7 @@ from constants import Constant
 from engine import timestamp_now
 from flask import (
     Flask,
+    g,
     jsonify,
     redirect,
     render_template,
@@ -37,6 +40,7 @@ from sessions import (
     fb_friends_str,
     get_initial_village,
     get_save_manager,
+    neighbor_session,
     open_guest_session,
     open_user_session,
     save_info,
@@ -94,9 +98,23 @@ def _authenticate(*, claim_lease: bool = False) -> tuple[VerifiedSession, str]:
     verified = verify_session_token(token)
     if verified.mode == "user":
         open_user_session(verified.user_id, verified.lease_id, claim_lease=claim_lease)
+        g._arcade_session = verified
         return verified, str(verified.user_id)
     open_guest_session(verified.guest_id)
+    g._arcade_session = verified
     return verified, verified.guest_id
+
+
+@app.after_request
+def _slide_session_cookie(response: Any) -> Any:
+    verified = getattr(g, "_arcade_session", None)
+    if verified is not None and response.status_code < 400:
+        try:
+            refreshed = sign_session_token(verified)
+            response.headers.add("Set-Cookie", build_session_cookie_header(refreshed))
+        except SessionAuthError:
+            pass
+    return response
 
 
 def _auth_error(exc: SessionAuthError) -> tuple[Any, int]:
@@ -230,7 +248,7 @@ def get_player_info_response() -> tuple[Any, int]:
     map_num = int(request.values["map"]) if "map" in request.values else 0
 
     with user_lock(active_uid):
-        if target_user is None:
+        if target_user is None or target_user == active_uid:
             return (get_player_info(active_uid), 200)
         if target_user in (
             Constant.NEIGHBOUR_ARTHUR_GUINEVERE_1,
@@ -240,6 +258,8 @@ def get_player_info_response() -> tuple[Any, int]:
             return (get_neighbor_info(target_user, map_num), 200)
         if target_user.startswith("100000"):
             return (get_quest_map(target_user), 200)
+        if neighbor_session(target_user) is None:
+            return (jsonify({"result": "error", "error": "neighbor_not_found"}), 404)
         return (get_neighbor_info(target_user, map_num), 200)
 
 
@@ -272,10 +292,13 @@ def command_response() -> tuple[Any, int]:
     except LeaseConflictError as exc:
         return _lease_conflict_error(exc)
 
-    data_str = request.values["data"]
+    data_str = request.values.get("data", "")
     if len(data_str) < 65 or data_str[64] != ";":
         return (jsonify({"result": "error", "error": "invalid_payload"}), 400)
-    data = json.loads(data_str[65:])
+    try:
+        data = json.loads(data_str[65:])
+    except json.JSONDecodeError:
+        return (jsonify({"result": "error", "error": "invalid_json"}), 400)
 
     manager = get_save_manager()
     try:

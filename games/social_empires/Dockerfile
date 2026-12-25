@@ -20,4 +20,4 @@ COPY games/social_empires /app
 
 EXPOSE 5055
 
-CMD ["sh", "-c", "python server.py"]
+CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT} --workers 1 --threads 8 --timeout 60 wsgi:app"]

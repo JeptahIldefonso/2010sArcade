@@ -101,9 +101,8 @@ def session(USERID: str) -> dict[str, Any] | None:
 
 def neighbor_session(USERID: str) -> dict[str, Any] | None:
     assert isinstance(USERID, str)
-    active = get_save_manager().get_session(USERID)
-    if active is not None:
-        return active
+    # Only static read-only neighbor villages may be inspected; never expose
+    # another active user's or guest's live session from SaveManager.
     return __villages.get(USERID)
 
 
