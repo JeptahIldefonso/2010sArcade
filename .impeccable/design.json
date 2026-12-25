@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-25T16:00:00Z",
+  "generatedAt": "2026-12-25T05:33:42.199Z",
   "seededFrom": "paper-folds-pleats-deployable-curved-crease-shell",
   "title": "Design System: 2010s Arcade — Editorial Paper & Ink",
   "extensions": {
@@ -63,21 +63,6 @@
           "#efece4",
           "#f2efe9",
           "#f6f4f0"
-        ]
-      },
-      "paper-footer": {
-        "role": "neutral",
-        "displayName": "Paper Footer",
-        "canonical": "#eeebe3",
-        "tonalRamp": [
-          "#434240",
-          "#72716d",
-          "#989691",
-          "#c3c1ba",
-          "#eeebe3",
-          "#f1eee7",
-          "#f3f1ec",
-          "#f7f5f2"
         ]
       },
       "paper-notice": {
@@ -420,9 +405,9 @@
       "name": "Site Header",
       "kind": "header",
       "refersTo": "header",
-      "description": "Sticky 68px cotton-paper top navigation bar (rgba(245,243,237,0.94), blur(10px), 1px charcoal hairline) with circular monochrome 10s monogram, italic Bodoni Moda brand, tracked uppercase HOME / GAMES / TITLES disclosure, and a hairline Sign in pill with circular arrow badge; collapses to a paper mobile sheet under 940px.",
+      "description": "Sticky 68px coal top navigation bar (#1e1e1d ground, #faf8f3 ink, 1px #141413 bottom border, no backdrop blur) matching the Play as Guest button, with circular paper-bright monochrome 10s monogram, italic Bodoni Moda brand in #faf8f3, tracked uppercase #b7b5ae HOME / GAMES / TITLES disclosure (#faf8f3 hover/active with cream underline), and a paper-bright Sign in pill (#141413 ink) with circular arrow badge; focus rings use #f5f3ed on coal, and the mobile sheet stays paper-bright with ink links under 940px.",
       "html": "<header class=\"site-header\"><div class=\"header-inner\"><a class=\"brand\" href=\"/\" aria-label=\"2010s Arcade home\"><span class=\"brand-mark\" aria-hidden=\"true\">10s</span><span class=\"brand-name\">2010s Arcade</span></a><nav class=\"primary-nav\" aria-label=\"Primary\"><a class=\"nav-link nav-link--active\" href=\"/\" aria-current=\"page\">Home</a><a class=\"nav-link\" href=\"/games\">Games</a><div class=\"titles-menu\"><button class=\"nav-link nav-link--button\" type=\"button\" aria-expanded=\"false\" aria-controls=\"titles-menu-panel\">Titles</button></div></nav><div class=\"header-account\"><a class=\"header-signin\" href=\"/#start\"><span>Sign in</span><span class=\"arrow-circle arrow-circle--sm\" aria-hidden=\"true\">↗</span></a></div><button class=\"mobile-menu-button\" type=\"button\" aria-label=\"Open menu\" aria-controls=\"mobile-nav-panel\">…</button></div></header>",
-      "css": ".site-header { position: sticky; top: 0; z-index: 100; background: rgba(245, 243, 237, 0.94); color: #141413; border-bottom: 1px solid rgba(20, 20, 19, 0.22); backdrop-filter: blur(10px); } .header-inner { width: min(1320px, 100%); height: 68px; margin: 0 auto; padding: 0 clamp(1.1rem, 3.2vw, 2.4rem); display: flex; align-items: center; gap: clamp(0.9rem, 2.5vw, 2.2rem); } .nav-link { font-family: var(--font-body), \"IBM Plex Sans\", sans-serif; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: #4e4d49; border-bottom: 1px solid transparent; } .nav-link--active { color: #141413; font-weight: 600; border-bottom-color: #141413; } .header-signin { border: 1px solid rgba(20, 20, 19, 0.36); border-radius: 999px; background: #faf8f3; font-family: var(--font-display), Georgia, serif; font-style: italic; font-weight: 500; font-size: 0.98rem; }"
+      "css": ".site-header { position: sticky; top: 0; z-index: 100; background: #1e1e1d; color: #faf8f3; border-bottom: 1px solid #141413; } .site-header :focus-visible { outline-color: #f5f3ed; } .titles-panel :focus-visible, .mobile-panel :focus-visible { outline-color: #141413; } .header-inner { width: min(1320px, 100%); height: 68px; margin: 0 auto; padding: 0 clamp(1.1rem, 3.2vw, 2.4rem); display: flex; align-items: center; gap: clamp(0.9rem, 2.5vw, 2.2rem); } .brand { color: #faf8f3; } .brand-name { color: #faf8f3; } .nav-link { font-family: var(--font-body), \"IBM Plex Sans\", sans-serif; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: #b7b5ae; border-bottom: 1px solid transparent; } .nav-link:hover { color: #faf8f3; border-bottom-color: rgba(245, 243, 237, 0.38); } .nav-link--active { color: #faf8f3; font-weight: 600; border-bottom-color: #faf8f3; } .header-signin { border: 1px solid rgba(245, 243, 237, 0.38); border-radius: 999px; background: #faf8f3; color: #141413; font-family: var(--font-display), Georgia, serif; font-style: italic; font-weight: 500; font-size: 0.98rem; } @media (max-width: 940px) { .mobile-panel { background: #faf8f3; border-bottom: 1px solid #141413; } .mobile-nav > .nav-link { color: #4e4d49; border-bottom-color: rgba(20, 20, 19, 0.12); } }"
     },
     {
       "name": "Guest Caution Strip",
@@ -468,35 +453,40 @@
       "name": "Inline Game Stage",
       "kind": "stage",
       "refersTo": "game-stage",
-      "description": "The portal's only dark region: #161615 inline Now playing stage above page content carrying the 960x640 game iframe, mode badge, mono Guest ID, and Exit game control.",
+      "description": "The deepest dark region on the page: #161615 inline Now playing stage above page content carrying the 960x640 game iframe, mode badge, mono Guest ID, and Exit game control; coal (#1e1e1d) header and footer chrome frame the lighter cotton-paper body.",
       "html": "<section class=\"game-stage\" aria-label=\"Now playing\"><div class=\"stage-inner\"><div class=\"stage-head\"><div class=\"stage-heading\"><p class=\"stage-kicker\">Now playing</p><div class=\"stage-title-row\"><h2 class=\"stage-title\">Social Empires</h2><span class=\"stage-mode stage-mode--guest\">Guest session — not saved</span><span class=\"stage-guest-id\">Guest ID: guest_…</span></div></div><button class=\"stage-exit\" type=\"button\">Exit game</button></div><div class=\"stage-frame\"><iframe data-testid=\"game-frame\" title=\"2010s Arcade Game\" src=\"/games/social_empires/\" width=\"960\" height=\"640\" class=\"stage-iframe\"></iframe></div></div></section>",
       "css": ".game-stage { scroll-margin-top: calc(68px + 8px); padding: 1.35rem 0 1.8rem; background: #161615; color: #f5f3ed; border-bottom: 1px solid #141413; box-shadow: 0 22px 42px -26px rgba(20, 20, 19, 0.7); } .stage-title { font-family: var(--font-display), Georgia, serif; font-style: italic; font-weight: 400; font-size: 1.9rem; color: #f5f3ed; } .stage-frame { max-width: 1000px; margin: 0 auto; padding: 8px; border: 1px solid #3a3935; border-radius: 2px; background: #0d0d0c; box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.72); } .stage-iframe { display: block; width: 100%; max-width: 960px; height: auto; aspect-ratio: 960 / 640; margin: 0 auto; border: 0; background: #0d0d0c; } .stage-guest-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.72rem; color: #b7b5ae; }"
     },
     {
-      "name": "Archival Paper Footer",
+      "name": "Archival Coal Footer",
       "kind": "footer",
       "refersTo": "footer",
-      "description": "Cotton-paper (#eeebe3) 3-column footer under a 1px hairline top border with italic serif brand and links, tracked uppercase headings, game links with truthful status labels, catalog count, and illustration/legal disclosure. No curved ribbon or icon-only navigation.",
+      "description": "Full-width coal (#1e1e1d) 3-column archival footer under a 1px #141413 top border with #faf8f3 italic serif brand and links, #b7b5ae tracked uppercase headings, statuses, blurb, and legal note, #f5f3ed catalog count, translucent cream hairlines, cream focus rings, truthful status labels, and illustration/legal disclosure. No curved ribbon or icon-only navigation.",
       "html": "<footer class=\"site-footer\"><div class=\"footer-inner\"><div class=\"footer-top\"><div class=\"footer-brand\"><a class=\"footer-brand-link\" href=\"/\"><span class=\"brand-mark\" aria-hidden=\"true\">10s</span><span class=\"footer-brand-name\">2010s Arcade</span></a><p class=\"footer-blurb\">A public preservation portal for classic 2010s Flash games, running in the browser on WebAssembly Ruffle with same-origin cloud saves.</p></div><nav class=\"footer-col\" aria-label=\"Platform\"><p class=\"footer-heading\">Platform</p><a class=\"footer-link\" href=\"/\">Home</a><a class=\"footer-link\" href=\"/games\">All games</a></nav><nav class=\"footer-col footer-col--games\" aria-label=\"Games\"><p class=\"footer-heading\">Games</p><a class=\"footer-link footer-game-link\" href=\"/game/social_empires\"><span>Social Empires</span><span class=\"footer-game-status footer-game-status--playable\">Playable now</span></a></nav></div><div class=\"footer-bottom\"><p class=\"footer-count\">1 playable now · 4 in preservation</p><p class=\"footer-legal\">Archive covers are original illustrations, not in-game screenshots.</p></div></div></footer>",
-      "css": ".site-footer { position: relative; z-index: 5; margin-top: auto; background: #eeebe3; color: #141413; border-top: 1px solid rgba(20, 20, 19, 0.36); } .footer-inner { width: min(1320px, 100%); margin: 0 auto; padding: 2.8rem clamp(1.1rem, 3.2vw, 2.4rem) 1.8rem; } .footer-top { display: grid; grid-template-columns: 1.25fr 0.65fr 1.1fr; gap: clamp(1.8rem, 4vw, 3.8rem); padding-bottom: 2rem; border-bottom: 1px solid rgba(20, 20, 19, 0.22); } .footer-heading { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: #5c5b56; } .footer-link { font-family: var(--font-display), Georgia, serif; font-style: italic; font-size: 1.04rem; color: #141413; } @media (max-width: 940px) { .footer-top { grid-template-columns: 1fr 1fr; } } @media (max-width: 520px) { .footer-top { grid-template-columns: 1fr; } }"
+      "css": ".site-footer { position: relative; z-index: 5; margin-top: auto; background: #1e1e1d; color: #faf8f3; border-top: 1px solid #141413; } .site-footer :focus-visible { outline-color: #f5f3ed; } .footer-inner { width: min(1320px, 100%); margin: 0 auto; padding: 2.8rem clamp(1.1rem, 3.2vw, 2.4rem) 1.8rem; } .footer-top { display: grid; grid-template-columns: 1.25fr 0.65fr 1.1fr; gap: clamp(1.8rem, 4vw, 3.8rem); padding-bottom: 2rem; border-bottom: 1px solid rgba(245, 243, 237, 0.18); } .footer-brand-link { color: #faf8f3; } .footer-blurb, .footer-heading, .footer-legal { color: #b7b5ae; } .footer-link { font-family: var(--font-display), Georgia, serif; font-style: italic; font-size: 1.04rem; color: #faf8f3; } .footer-game-link { border-bottom: 1px solid rgba(245, 243, 237, 0.14); } .footer-game-status { color: #b7b5ae; } .footer-game-status--playable { color: #faf8f3; font-weight: 600; } .footer-count { color: #f5f3ed; } @media (max-width: 940px) { .footer-top { grid-template-columns: 1fr 1fr; } } @media (max-width: 520px) { .footer-top { grid-template-columns: 1fr; } }"
     }
   ],
   "narrative": {
-    "northStar": "Cotton Paper Editorial Catalogue",
-    "overview": "2010s Arcade is a classic Flash game preservation storefront dressed in a monochrome cotton-paper and charcoal-ink editorial system adapted from paper-folds-pleats-deployable-curved-crease-shell as visual grammar only. Every route shares a warm radial paper ground (#fbfaf6 to #f4f2ec to #e8e4da) with faint fiber grain, 1px charcoal hairlines, Bodoni Moda italic display/serif type paired with IBM Plex Sans body and tracked uppercase micro-labels. The home hero is deliberately compact (H1 clamp(2.55rem, 4.3vw, 3.75rem), 60px at 1440px; hero 457px tall) and section 01 reads The collection at clamp(1.7rem, 2.5vw, 2.15rem). Dark charcoal is confined to the inline Ruffle game stage plus primary buttons and playable status badges. No folding-disc canvas, Bend controls, crease diagrams, or curved ribbons exist.",
+    "northStar": "Coal-Chrome Cotton Paper Editorial Catalogue",
+    "overview": "2010s Arcade is a classic Flash game preservation storefront dressed in a monochrome cotton-paper and charcoal-ink editorial system adapted from paper-folds-pleats-deployable-curved-crease-shell as visual grammar only. Every route shares a warm radial paper body ground (#fbfaf6 to #f4f2ec to #e8e4da) with faint fiber grain and 1px charcoal hairlines, framed top and bottom by full-width coal chrome (#1e1e1d sticky header and archival footer with #faf8f3 ink and #b7b5ae muted meta) that matches the Play as Guest button. Type pairs Bodoni Moda italic display/serif with IBM Plex Sans body and tracked uppercase micro-labels. The home hero is deliberately compact (H1 clamp(2.55rem, 4.3vw, 3.75rem), 60px at 1440px; hero 457px tall) and section 01 reads The collection at clamp(1.7rem, 2.5vw, 2.15rem). Dark charcoal also fills the inline Ruffle game stage (#161615), primary buttons, live badges, and active chips. No folding-disc canvas, Bend controls, crease diagrams, or curved ribbons exist.",
     "keyCharacteristics": [
-      "Warm cotton-paper radial ground (#fbfaf6 to #f4f2ec to #e8e4da) with subtle multiplicative fiber grain and #f4f2ec theme color.",
+      "Warm cotton-paper radial body ground (#fbfaf6 to #f4f2ec to #e8e4da) with subtle multiplicative fiber grain and #f4f2ec theme color, framed by full-width coal (#1e1e1d) header and footer chrome.",
       "Bodoni Moda italic display, titles, card names, footer links, and arched-button labels paired with IBM Plex Sans body, controls, and tracked uppercase labels.",
-      "Sticky 68px cotton-paper header with monochrome 10s monogram, HOME / GAMES / TITLES disclosure, and hairline Sign in pill with circular arrow badge; real 3-column paper footer with purely textual links.",
+      "Sticky 68px coal header (#1e1e1d, #faf8f3 ink, #b7b5ae muted nav) matching the Play as Guest button, with paper-bright monochrome 10s monogram, HOME / GAMES / TITLES disclosure, paper-bright Sign in pill with circular arrow badge, and paper-bright dropdown/mobile panels; full-width coal 3-column archival footer with purely textual links, paper-bright italic labels, muted meta, and translucent cream hairlines.",
       "Compact editorial hero with arched-top charcoal primary button, hairline paper secondary button, dot-separated platform facts, and indexed Featured Game card over one faint non-interactive compass arc.",
-      "2px-corner game cards with 1px charcoal hairlines, uncropped 16:9 original illustrations, truthful status pills, plate indexes 01–05, and circular arrow badges.",
-      "Dark charcoal (#161615) inline Ruffle game stage with mono Guest ID is the only dark region on the page."
+      "2px-corner game cards with 1px charcoal hairlines, uncropped 16:9 original illustrations, truthful status pills, plate indexes 01?05, and circular arrow badges.",
+      "Deepest charcoal (#161615) inline Ruffle game stage with mono Guest ID, sitting between the coal header/footer chrome and the cotton-paper body."
     ],
     "rules": [
       {
         "name": "The Cotton-Paper Ground Rule",
         "section": "colors",
-        "body": "Keep the light cotton-paper canvas (#f4f2ec fallback; #fbfaf6 to #e8e4da radial ground with grain). Reserve dark charcoal for the inline game stage, arched primary buttons, playable badges, and active chips; never switch the page to a dark theme."
+        "body": "Keep the light cotton-paper body canvas (#f4f2ec fallback; #fbfaf6 to #e8e4da radial ground with grain) and frame it with the full-width coal (#1e1e1d) sticky header and archival footer matching the Play as Guest button. Reserve charcoal also for the inline game stage, arched primary buttons, playable badges, and active chips; never switch the whole page body to a dark theme."
+      },
+      {
+        "name": "The Coal Chrome Rule",
+        "section": "components",
+        "body": "Keep the sticky top header and archival footer full-width coal (#1e1e1d) with #faf8f3 primary ink (15.72:1), #b7b5ae muted meta (8.13:1), and 1px #141413 borders, matching the Play as Guest button. Dropdown and mobile panels stay paper-bright with ink text; focus rings on coal use #f5f3ed."
       },
       {
         "name": "The Honest Status Rule",
@@ -523,10 +513,11 @@
       "Do keep data-testid=\"guest-caution-banner\", the single role=\"status\", unique Sign in with Google and Play as Guest buttons, and iframe[data-testid=\"game-frame\"] intact.",
       "Do route game module pages through /game/[slug], never /games/[slug], because Caddy reserves /games/<slug>/* for game containers.",
       "Do keep labels truthful and contrast at WCAG AA on both cotton paper and the dark stage (muted ink #5c5b56 >= 5.36:1 on the paper falloff, 6.08:1 on #f4f2ec).",
-      "Do retain the compact hero and section type scale, reduced padding, and 1.16fr/0.84fr desktop hero split so the first viewport stays dense."
+      "Do retain the compact hero and section type scale, reduced padding, and 1.16fr/0.84fr desktop hero split so the first viewport stays dense.",
+      "Do keep the sticky header and archival footer coal (#1e1e1d) with #faf8f3 ink and #b7b5ae muted meta, paper-bright dropdown/mobile panels with ink text, and cream #f5f3ed focus rings on coal."
     ],
     "donts": [
-      "Don't change the cotton-paper ground to a dark theme or remove the radial paper sheet and grain.",
+      "Don't switch the cotton-paper body ground to a dark theme, remove the radial paper sheet and grain, or revert the coal header/footer chrome back to light paper bars.",
       "Don't add folding-disc canvas widgets, Bend/creasing controls, crease diagrams, curved footer ribbons, circular icon-only navigation, or banned legacy classes.",
       "Don't use monumental home hero or section headings; keep The collection copy instead of Browse the catalog.",
       "Don't mark unverified or queued titles as playable, invent screenshots, or fabricate gameplay evidence.",
@@ -536,6 +527,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "5488f9acaf8d79c9bccf7fd5335fc61eea6b27b161246adaf9eef23b3ace8afd"
+    "digest": "aeff31e56e662dac3188c7d1c2cf12a6e31037f4f47dc04b8660360ecb611553"
   }
 }

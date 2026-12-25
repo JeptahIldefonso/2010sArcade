@@ -51,26 +51,26 @@ Unlike single-user local Flash emulators or desktop wrappers, 2010s Arcade prese
 
 - **Name:** `2010s Arcade`
 - **Voice:** Calm, exact, factual about save state and playable status. Never invent testimonials, user counts, uptime claims, or unverified games as playable. Never fabricate gameplay screenshots.
-- **Pinned Aesthetic World:** **Editorial Paper-and-Ink** adaptation of `paper-folds-pleats-deployable-curved-crease-shell` (visual grammar only): warm cotton-paper radial ground (`#fbfaf6` → `#f4f2ec` → `#e8e4da`) with delicate fiber grain, soft black ink (`#141413`), crisp 1px charcoal hairlines, arched-top charcoal primary buttons, `Bodoni Moda` italic display/serif typography paired with `IBM Plex Sans`, 2px-corner cards with uncropped 16:9 original illustrations, and a quiet monochrome-first archival tone. Dark charcoal is reserved for the inline Ruffle stage plus primary actions and badges; no folding-disc canvas, `Bend` controls, crease diagrams, or curved ribbons exist.
+- **Pinned Aesthetic World:** **Editorial Paper-and-Ink** adaptation of `paper-folds-pleats-deployable-curved-crease-shell` (visual grammar only): warm cotton-paper radial ground (`#fbfaf6` → `#f4f2ec` → `#e8e4da`) with delicate fiber grain, soft black ink (`#141413`), crisp 1px charcoal hairlines, arched-top charcoal primary buttons, `Bodoni Moda` italic display/serif typography paired with `IBM Plex Sans`, 2px-corner cards with uncropped 16:9 original illustrations, and a quiet monochrome-first archival tone. Full-width **coal chrome** (`#1e1e1d` with `#faf8f3` ink and `#b7b5ae` muted meta) frames the top sticky header and the archival footer, matching the `Play as Guest` button; dark charcoal also fills the inline Ruffle stage and live badges. No folding-disc canvas, `Bend` controls, crease diagrams, or curved ribbons exist.
 
 ## Evidence on Hand
 
 - Frozen unit tests: `portal/tests/unit/catalog.test.ts`; catalog implementation in `portal/src/lib/catalog.ts`.
 - Existing verified backend/E2E suite: `portal/tests/e2e/auth-guest.spec.ts` and `portal/tests/e2e/isolation.spec.ts` (Slice 1A–1D complete).
-- Storefront shell E2E suite: `portal/tests/e2e/platform-shell.spec.ts` — committed before implementation as `6dc96a0`, passing after implementation commit `8e01928`; the current editorial redesign is implemented in `6572ccf` against the same frozen contracts (10/10 Playwright tests passing).
+- Storefront shell E2E suite: `portal/tests/e2e/platform-shell.spec.ts` — committed before implementation as `6dc96a0`, passing after implementation commit `8e01928`; the current editorial redesign is implemented in `6572ccf` and its coal header/footer chrome in `1f98d05` against the same frozen contracts (10/10 Playwright tests passing).
 - Original illustrated covers committed in `portal/public/games/<slug>/cover.svg` for all five catalog entries; disclosed in the footer as illustrations, not in-game screenshots.
-- Current rendered evidence: `brain/screenshots/*.jpg` (including `home-titles-menu.jpg`); `.impeccable/review/desktop.png` and `.impeccable/review/mobile.png` updated to the compact editorial home page.
+- Current rendered evidence: `brain/screenshots/*.jpg` (including `home-titles-menu.jpg`); `.impeccable/review/desktop.png` and `.impeccable/review/mobile.png` updated to the compact editorial home page with coal header/footer chrome.
 - Design system ground truth: `DESIGN.md` and `.impeccable/design.json`; state record: `brain/STATE.md`.
 
 ## Product Principles
 
 1. **Preservation truth over hype:** Clearly distinguish the playable title (`Social Empires`) from queued titles; never imply an in-preservation game can launch.
 2. **Function first and intact:** Flash launch, Guest/Google modes, zero-DB Guest isolation, and frozen E2E selectors must keep working before any visual polish.
-3. **Preserve the light cotton-paper ground:** Keep the warm radial paper sheet (`#fbfaf6` → `#f4f2ec` → `#e8e4da` with grain) as the page canvas; express hierarchy with hairlines, ink, and compact editorial type, reserving dark charcoal for the game stage, primary actions, and badges.
+3. **Preserve the cotton-paper ground within coal chrome:** Keep the warm radial paper sheet (`#fbfaf6` → `#f4f2ec` → `#e8e4da` with grain) as the page body canvas; express hierarchy with hairlines, ink, and compact editorial type. The sticky top header and archival footer are full-width coal (`#1e1e1d`, cream `#faf8f3` ink, muted `#b7b5ae` meta), matching the `Play as Guest` button, as are the inline game stage, primary actions, and badges.
 4. **Real platform navigation:** Top nav and footer use real text links and a per-game route, never curved decorative ribbons or icon-only navigation.
 
 ## Accessibility & Inclusion
 
 - Semantic landmarks, unique H1s per route, keyboard-focusable disclosure/menu controls, Escape and outside-click handling, visible focus rings, skip link.
-- WCAG AA contrast: ink on paper ≥ 16.4:1; ink-soft ≥ 11.6:1; ink-secondary ≥ 7.5:1; muted ink `#5c5b56` ≥ 6.08:1 on `#f4f2ec` and ≥ 5.36:1 on the `#e8e4da` falloff; Guest caution text 12.04:1; primary charcoal buttons 15.04:1; dark stage ink 16.32:1 and muted stage meta 8.82:1; danger alerts 8.38:1.
+- WCAG AA contrast: ink on paper ≥ 16.4:1; ink-soft ≥ 11.6:1; ink-secondary ≥ 7.5:1; muted ink `#5c5b56` ≥ 6.08:1 on `#f4f2ec` and ≥ 5.36:1 on the `#e8e4da` falloff; Guest caution text 12.04:1; coal header/footer ink `#faf8f3` on `#1e1e1d` 15.72:1 and muted meta `#b7b5ae` on `#1e1e1d` 8.13:1; primary charcoal buttons 15.04:1; dark stage ink 16.32:1 and muted stage meta 8.82:1; danger alerts 8.38:1.
 - `role="status"` live region for the Guest caution strip; `role="alert"` for errors; `prefers-reduced-motion` respected.

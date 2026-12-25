@@ -7,7 +7,6 @@ colors:
   paper-bright: "#faf8f3"
   paper-card: "#f8f6f0"
   paper-tint: "#ece8df"
-  paper-footer: "#eeebe3"
   paper-notice: "#eae5d8"
   ink: "#141413"
   ink-charcoal: "#1e1e1d"
@@ -58,10 +57,16 @@ spacing:
   header-height: "68px"
 components:
   header:
-    background: "rgba(245, 243, 237, 0.94)"
-    borderBottom: "1px solid rgba(20, 20, 19, 0.22)"
+    background: "{colors.ink-charcoal}"
+    color: "{colors.paper-bright}"
+    borderBottom: "1px solid {colors.ink}"
     height: "68px"
-    content: "Monochrome 10s mark + italic brand + HOME / GAMES / TITLES + circular-arrow Sign in"
+    content: "Coal chrome: monochrome 10s mark + italic brand + HOME / GAMES / TITLES + circular-arrow Sign in pill"
+  footer:
+    background: "{colors.ink-charcoal}"
+    color: "{colors.paper-bright}"
+    borderTop: "1px solid {colors.ink}"
+    content: "Coal 3-column archival footer: italic brand/links, muted stage headers/status readouts, catalog count, illustration/legal note"
   guest-strip:
     background: "{colors.paper-notice}"
     color: "#272622"
@@ -93,25 +98,30 @@ components:
 
 This visual system adapts the **palette, typography, hairline geometry, and arched editorial controls** of the pinned Curved Crease Shell world onto the existing **2010s Arcade** game-platform layout. It is strictly a visual grammar — zero 3D/2D folding disc, zero physics widgets, zero `Bend` slider or state toggles, zero `Plan & Section` math diagrams, and zero curved bottom navigation dock.
 
-Every route (`/`, `/games`, `/game/[slug]`, and 404) shares one serene cotton-paper canvas (`#f4f2ec` / `#fbfaf6` → `#e8e4da` with multiplicative fiber grain), crisp 1px charcoal hairlines, soft black ink (`#141413`), and monochrome-first editorial restraint. Dark charcoal is reserved solely for the inline Ruffle gameplay theatre (`.game-stage`) and primary buttons/live badges. The home hero title and section headings use a deliberately compact scale so the first viewport stays dense and task-focused.
+Every route (`/`, `/games`, `/game/[slug]`, and 404) shares one serene cotton-paper canvas (`#f4f2ec` / `#fbfaf6` → `#e8e4da` with multiplicative fiber grain), crisp 1px charcoal hairlines, soft black ink (`#141413`), and monochrome-first editorial restraint. The sticky top header and archival footer are full-width **coal chrome** (`#1e1e1d`, matching the `Play as Guest` button) with cream `#faf8f3` ink and muted `#b7b5ae` meta; dark charcoal also fills the inline Ruffle gameplay theatre (`.game-stage`), primary buttons, and live badges. The home hero title and section headings use a deliberately compact scale so the first viewport stays dense and task-focused.
 
 ## Colors
 
 ### Cotton Paper Ground
 - **Paper** `#f4f2ec` — global fallback and scrollbar track (`viewport.themeColor: "#F4F2EC"`).
-- **Paper Bright** `#faf8f3` — featured card, dropdown panels, secondary arched buttons, mobile drawer.
+- **Paper Bright** `#faf8f3` — featured card, dropdown panels, secondary arched buttons, mobile drawer, and primary ink on coal chrome.
 - **Paper Card** `#f8f6f0` — catalog game cards, save-mode panels, preservation info panels.
 - **Paper Tint** `#ece8df` — media wells and subtle hover washes.
-- **Paper Footer** `#eeebe3` — archival cotton-paper footer sheet.
 - **Paper Notice** `#eae5d8` — persistent Guest caution strip background.
 
 ### Ink & Hairlines
-- **Ink** `#141413` — display headlines, active nav underline, primary borders on hover.
-- **Ink Charcoal** `#1e1e1d` — solid arched primary buttons, live status pill, active filter chip.
+- **Ink** `#141413` — display headlines, primary borders on hover, paper-ground focus rings.
+- **Ink Charcoal** `#1e1e1d` — coal sticky header and footer chrome, solid arched primary buttons, live status pill, active filter chip.
 - **Ink Soft** `#32312e` — lead paragraphs and primary descriptions.
-- **Ink Secondary** `#4e4d49` — secondary copy, card taglines, nav links.
+- **Ink Secondary** `#4e4d49` — secondary copy, card taglines, mobile nav links, meta labels.
 - **Ink Muted** `#5c5b56` — eyebrows, micro-labels, plate indexes, meta notes (WCAG AA ≥ 6.08:1 on `#f4f2ec` and ≥ 5.36:1 across the cotton-paper falloff).
 - **Hairlines:** `--rule-faint` `rgba(20, 20, 19, 0.12)`, `--rule` `rgba(20, 20, 19, 0.22)`, `--rule-mid` `rgba(20, 20, 19, 0.36)`, `--rule-strong` `#141413`.
+
+### Coal Chrome (Header & Footer)
+- **Ground** `#1e1e1d`, full-bleed top and bottom bars with a 1px `#141413` bottom (header) / top (footer) border; no backdrop blur.
+- **Primary ink** `#faf8f3` (brand, footer links, active nav, `Playable now` readout — 15.72:1 on coal). **Muted ink** `#b7b5ae` for inactive nav links, footer headings/blurb/statuses/legal (8.13:1 on coal). **Count ink** `#f5f3ed` (15.04:1).
+- **Cream hairlines:** nav hover `rgba(245, 243, 237, 0.38)`, footer top divider `rgba(245, 243, 237, 0.18)`, footer game-row rules `rgba(245, 243, 237, 0.14)`.
+- **Paper controls on coal:** `Sign in` pill, `Logout`, and mobile menu button sit on `#faf8f3` with `#141413` italic/monochrome ink and a `rgba(245, 243, 237, 0.38)` rim; focus rings switch to `#f5f3ed` (`--focus-dark`) on coal, while `#titles-menu-panel` and `#mobile-nav-panel` keep paper-bright ground, ink text, and `#141413` focus rings.
 
 ### Status & Stage
 - **Playable now badge:** `#1e1e1d` fill, `#f5f3ed` text, `#c9d9be` dot.
@@ -131,7 +141,7 @@ Loaded via `next/font/google` in `portal/src/app/layout.tsx`:
 
 ## Signature Components & Geometry
 
-- **Site Header (`.site-header`):** Sticky 68px cotton-paper bar (`rgba(245, 243, 237, 0.94)`, `backdrop-filter: blur(10px)`) with a 1px bottom hairline. Left: circular monochrome `10s` monogram + italic serif `2010s Arcade`. Right group: tracked uppercase `HOME`, `GAMES`, `TITLES ▾` disclosure (`#titles-menu-panel` with cover thumbnails, status, and plate numbers `01`–`05`), and editorial `Sign in` pill with circular `↗` arrow badge. Collapses cleanly below 940px to `#mobile-nav-panel`.
+- **Site Header (`.site-header`):** Sticky 68px coal bar (`#1e1e1d` ground, `#faf8f3` ink, 1px `#141413` bottom border, no backdrop blur) echoing the `Play as Guest` button. Left: circular monochrome `10s` monogram (paper-bright gradient) + italic serif `2010s Arcade` in `#faf8f3`. Right group: tracked uppercase `HOME`, `GAMES`, `TITLES ▾` disclosure (`#b7b5ae` resting, `#faf8f3` hover and active underline; paper-bright `#titles-menu-panel` with cover thumbnails, status, and plate numbers `01`–`05`), and a paper-bright `Sign in` pill with `#141413` ink and circular `↗` arrow badge. Cream `#f5f3ed` focus rings on coal; collapses cleanly below 940px to the paper-bright `#mobile-nav-panel` with a circular paper menu button.
 - **Guest Caution Strip (`.guest-strip`):** Single persistent `role="status"` bar (`data-testid="guest-caution-banner"`) directly under the header while signed out, displaying the exact copy: *"Playing as Guest — progress will not be saved. Sign in with Google to save your progress to the cloud."*
 - **Arched-Top Editorial Buttons (`.btn`):**
   - Primary (`.btn--primary`): solid `#1e1e1d` charcoal with `#faf8f3` italic serif label, arched crown (`border-radius: 50% 50% 2px 2px / 18px 18px 2px 2px`), flat baseline.
@@ -141,7 +151,7 @@ Loaded via `next/font/google` in `portal/src/app/layout.tsx`:
 - **Home Hero Layout (`.home-hero`, `.hero-grid`):** Compact padding `clamp(2.1rem, 3.9vw, 3.3rem) 0 clamp(2rem, 3.4vw, 2.85rem)`, columns `minmax(0, 1.16fr) minmax(0, 0.84fr)` with gap `clamp(2rem, 4.3vw, 3.7rem)`, tightened lead/action/facts spacing, and `.hero-feature-body` padding `0.92rem 1.1rem 1rem`. Stacks to one column at ≤940px with `.hero-feature` capped at `520px`.
 - **Home Sections (`.home-section`, `.section-head`):** Section padding `clamp(2.2rem, 3.8vw, 3.4rem)` (`--saves` bottom `clamp(3.2rem, 5.6vw, 4.8rem)`), `.section-head` bottom margin `1.45rem`, heading group with plate index `01`/`02`, muted sub-line, and italic `View all games` text link with circular arrow badge.
 - **Hero Compass Line (`.hero-compass-line`):** Single faint, non-interactive 1px SVG arc sweeping behind the hero composition (`pointer-events: none`, `stroke-opacity: 0.1`, dimmed further on mobile). Uses `.hero-compass-line`, never the banned `.hero-arc-layer` class.
-- **Archival Footer (`.site-footer`):** Cotton-paper 3-column footer (`#eeebe3`) separated by a 1px top hairline, italic serif links, uppercase status readouts, catalog count, and illustration/legal disclosure.
+- **Archival Coal Footer (`.site-footer`):** Full-bleed coal 3-column footer (`#1e1e1d`, `#faf8f3` primary ink, 1px `#141413` top border) echoing the header and `Play as Guest` button, separated internally by translucent cream hairlines (`rgba(245, 243, 237, 0.18)` / `0.14`), with paper-bright italic serif brand/links, `#b7b5ae` tracked uppercase headings, statuses, blurb, and legal note, `#f5f3ed` catalog count, cream focus rings, and illustration/legal disclosure.
 
 ## Hard Exclusions & Invariants
 
@@ -159,5 +169,5 @@ Loaded via `next/font/google` in `portal/src/app/layout.tsx`:
 
 - `cd portal && npm run typecheck && npm run lint && npm run test && npm run build` (build fetches fonts from Google Fonts via `next/font`; retry if Google returns a transient malformed response).
 - `cd portal && npx playwright test` (10/10 pass across `auth-guest.spec.ts`, `isolation.spec.ts`, and `platform-shell.spec.ts`; frozen tests unchanged from `6dc96a0`).
-- Implementation commit `6572ccf` (`feat: adopt editorial paper-and-ink portal design with compact hero and collection headings`), verified 2026-12-25.
-- **Rendered captures inspected (2026-12-25):** `.impeccable/review/desktop.png` (1440px full page), `.impeccable/review/mobile.png` (390px full page), `brain/screenshots/home-desktop.jpg`, `brain/screenshots/home-titles-menu.jpg`, `brain/screenshots/games-desktop.jpg`, `brain/screenshots/game-social-empires-desktop.jpg`, `brain/screenshots/game-social-wars-desktop.jpg`, `brain/screenshots/home-mobile.jpg`. Home hero H1 renders at 60px / 56px line box on 1440px (`.home-hero` 457px tall, down from 550px), and the catalog `<h2>` “The collection” renders at 34px; zero horizontal overflow at 390px.
+- Implementation commit `6572ccf` (`feat: adopt editorial paper-and-ink portal design with compact hero and collection headings`), coal header/footer chrome commit `1f98d05` (`feat: switch portal header and footer to coal editorial chrome`), verified 2026-12-25.
+- **Rendered captures inspected (2026-12-25):** `.impeccable/review/desktop.png` (1440px full page), `.impeccable/review/mobile.png` (390px full page), `brain/screenshots/home-desktop.jpg`, `brain/screenshots/home-titles-menu.jpg`, `brain/screenshots/games-desktop.jpg`, `brain/screenshots/game-social-empires-desktop.jpg`, `brain/screenshots/game-social-wars-desktop.jpg`, `brain/screenshots/home-mobile.jpg`. Home hero H1 renders at 60px / 56px line box on 1440px (`.home-hero` 457px tall, down from 550px), and the catalog `<h2>` “The collection” renders at 34px; header and footer render `#1e1e1d` with `#faf8f3` ink and `#b7b5ae` muted meta; zero horizontal overflow at 1440px and 390px across `/`, `/games`, `/game/social_empires`, `/game/social_wars`, and `/game/nope`.
