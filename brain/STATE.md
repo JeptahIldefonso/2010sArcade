@@ -2,58 +2,42 @@
 
 ## Current Slice
 - **Active Slice:** **Slice 1 Complete (1A–1D verified)** — Ready for Slice 2 (production Caddy/TLS + Cloudflare R2 asset upload + live Supabase E2E).
-- **Completed Slices:** **Slice 0A (Tier 0 Dual-Protocol Spike)**, **Slice 1A** (SQL schema + RLS + `cloud-save-py` JWKS), **Slice 1B** (Next.js portal + Google OAuth + Guest banner + Caddy proxy + sliding cookie), **Slice 1C** (`social_empires` multi-user + ephemeral guest refactor + LRU write-behind cache + `active_lease_id` fencing + read-only container root), **Slice 1D** (Playwright E2E 2-account isolation + guest zero-DB + stale-tab `409` fencing).
-- **Next Slices (Atomic):** Deploy / R2 offload / live Supabase OAuth + PostgreSQL smoke check, then `empires_and_allies` (PyAMF/AMF3).
+- **Completed Slices:** **Slice 0A** (Dual-Protocol Spike), **Slice 1A** (SQL schema + RLS + `cloud-save-py` JWKS), **Slice 1B** (Next.js portal + Google OAuth + Guest banner + Caddy proxy + sliding cookie), **Slice 1C** (`social_empires` multi-user + ephemeral guest + LRU write-behind + `active_lease_id` fencing + read-only root), **Slice 1D** (Playwright E2E 2-account isolation + guest zero-DB + stale-tab `409` fencing).
+- **Next Slices:** Deploy / R2 offload / live Supabase OAuth + PostgreSQL smoke check, then `empires_and_allies` (PyAMF/AMF3).
 
-## Portal Storefront Redesign (2026-12-25, verified)
+## Locked UI Design System (2026-12-25, verified)
+- **Visual System:** User-pinned `id: paper-folds-pleats-deployable-curved-crease-shell` (**Editorial Adaptation** — monochrome cotton-paper & charcoal-ink visual grammar only). Replaces dark slate bar & bright yellow button chrome.
+- **Palette & Material:** Cotton paper ground (`#f4f2ec` / `#fbfaf6` → `#e8e4da` radial sheet + multiplicative grain `0.068`), soft black ink (`#141413`), charcoal primary `#1e1e1d`, muted graphite `#4e4d49` / `#5c5b56` (AA ≥ 5.5:1), 1px charcoal hairlines, subtle graphite offset shadows. Dark charcoal (`#161615`) reserved strictly for the inline Ruffle game stage (`.game-stage`).
+- **Typography:** `Bodoni Moda` italic (display, headings, card titles, arched button labels, plate numerals) + `IBM Plex Sans` (body prose, tracked uppercase nav/micro-labels, inputs) + `ui-monospace` (Guest ID only).
+- **Signature Controls:** Cotton-paper hairline sticky header (`HOME`, `GAMES`, `TITLES ▾` dropdown with plate indexes `01`–`05`, circular-arrow `Sign in`); arched-top charcoal primary / hairline paper secondary buttons; crisp `2px`-corner game cards with uncropped 16:9 covers, floating status pills, plate indexing, and circular `↗` arrow badges; single faint non-interactive `.hero-compass-line` SVG arc; cotton-paper 3-column footer.
+- **Hard Exclusions Enforced:** Zero 3D/2D folding disc, zero canvas mesh/physics widget, zero `Bend` slider or state toggles, zero `Invert/Lock/Compare` buttons, zero `Plan & Section` diagrams, zero curved bottom dock, zero banned legacy class names/text.
+- **Layout & Security Preserved:** Existing routes (`/`, `/games`, `/game/[slug]`, 404), `/games/social_empires/` launch wiring, cookie/JWKS auth, Guest zero-DB isolation, exact `role="status"` Guest caution banner (`data-testid="guest-caution-banner"`), and all Playwright hooks intact.
+- **Compact Hero & Collection Heading (2026-12-25 refinement):** Home hero H1 reduced to `clamp(2.55rem, 4.3vw, 3.75rem)` (60px at 1440px, ~41px mobile) with tighter padding, `1.16fr/0.84fr` columns (gap max `3.7rem`), and compact featured-card body so `.home-hero` measures 457px tall (was 550px); home catalog H2 copy changed from “Browse the catalog” to **“The collection”** with `.section-title` reduced to `clamp(1.7rem, 2.5vw, 2.15rem)` (34px at 1440px) and `.section-index` at `1rem`.
+- **Docs & Evidence:** Implementation commit `6572ccf`; `DESIGN.md`, `PRODUCT.md`, `.impeccable/design.json`, `.impeccable/surfaces/portal-src-app-page-tsx.md`, `.impeccable/review/{desktop,mobile}.png`, and `brain/screenshots/{home-desktop,home-titles-menu,games-desktop,game-social-empires-desktop,game-social-wars-desktop,home-mobile}.jpg`.
 
-- **Status:** Complete. Curved-crease shell and curved navigation ribbon fully removed; portal rebuilt as a cream-paper game storefront with a real top navbar and per-game module pages.
-- **Commits:** Frozen tests `6dc96a0` (`test: freeze Night Shelf platform shell, catalog, and game page contracts`) → implementation `8e01928` (`feat: rebuild portal as storefront with top nav, game catalog, and game pages`).
-- **Background (must not change):** User required keeping the current background. `html`/`body` remain `#f2efe6`; `.site-shell` keeps `radial-gradient(ellipse 110% 80% at 68% 36%, #fbfaf6 0%, #f2efe6 58%, #eae6dc 100%)` plus `.paper-fiber-grain` (`opacity: 0.072`, multiply). Dark chrome is limited to header, inline game stage, and footer/panels.
-- **Visual world:** "Cream Storefront" — `Barlow Condensed` display/headings + `IBM Plex Sans` body/UI; amber `#ffb224` primary action with `#1c1300` ink; slate `#141a22` header/footer; flat bordered cards on cream. Full tokens and rules in `DESIGN.md`.
-- **Routes:** `/` landing (hero with `Play as Guest` / `Sign in with Google`, featured Social Empires, 5-card catalog grid, save-mode section), `/games` catalog with search/status filters/sort/reset/empty state, `/game/[slug]` per-game module page (breadcrumb, cover, status, controls or "Not yet playable", About + Preservation status, related games), unknown slugs render 404 (`Game not found` + `Back to all games`). Module pages intentionally live at `/game/[slug]` because Caddy reserves `/games/<slug>/*`.
-- **Catalog source:** `portal/src/lib/catalog.ts` (`GAME_CATALOG`, `PLAYABLE_SLUGS`, `getGameBySlug`). Five documented titles: `social_empires` (**Playable now**), `social_wars`, `empires_and_allies`, `farmville_1`, `cityville` (all **In preservation**). Mockup-only titles and duplicate "Raise the Empires" excluded.
-- **Components:** `(site)/layout.tsx` (server Supabase email lookup + `force-dynamic`), `PortalChrome.tsx` + `portal-context.tsx` (auth/busy/error/launch state, skip link, single persistent Guest `role="status"` strip, `role="alert"` error bar, inline stage), `SiteHeader.tsx` (Primary nav, Titles disclosure `#titles-menu-panel`, account controls, mobile `#mobile-nav-panel`), `SiteFooter.tsx` (conventional multi-column footer), `HomeHero.tsx`, `GameCard.tsx`, `CatalogBrowser.tsx`, `GameModule.tsx`, `GameStage.tsx`, `Icons.tsx`. Original vector covers at `portal/public/games/<slug>/cover.svg`.
-- **Removed elements:** `CurvedCreaseShell.tsx` (canvas, preset pills, Bend slider, Invert/Lock/Compare, "Drag disc to bend"), `CreasePlanDiagram.tsx`, `ArcadeIcons.tsx`, `ArcadeShell.tsx`, old `portal/src/app/page.tsx`; curved ribbon footer SVG (`viewBox="0 0 520 74"`), circular icon-only footer links, italic colophon; CSS/DOM `.curved-footer`, `.curved-nav-ribbon`, `.curved-nav-svg`, `.ribbon-link`, `.footer-colophon`, `.hero-arc-layer`, `.plate-rail`, `.shell-figure`, `.shell-canvas-wrap`, `.shell-controls`, `.shell-states-row`, `.shell-tools-row`, `.arch-btn`, `.plates-band`, `.crease-portal`; fonts `Bodoni_Moda` / `STIX_Two_Text`.
-- **Evidence / screenshots:** `brain/screenshots/home-desktop.jpg`, `games-desktop.jpg`, `game-social-empires-desktop.jpg`, `game-social-wars-desktop.jpg`, `home-mobile.jpg`; `.impeccable/review/desktop.png` and `.impeccable/review/mobile.png` refreshed; `DESIGN.md`, `PRODUCT.md`, `BACKLOG.md`, `.impeccable/design.json`, and `.impeccable/surfaces/portal-src-app-page-tsx.md` updated.
-- **Verification:** `npm run typecheck` pass; `npm run lint` 0 errors / 4 `no-img-element` warnings; `npm run test` 3 files / 17 tests pass; `npm run build` pass; `npx playwright test` 10/10 pass (frozen `auth-guest.spec.ts` + `isolation.spec.ts` unchanged, new `platform-shell.spec.ts` green). Note: kill stale `next start` processes and remove `.next` before rebuilding after moving routes, otherwise old chunks can be served.
+## Portal Architecture & Catalog
+- **Routes:** `/` (hero + featured Social Empires + 5-card catalog + save modes), `/games` (search, status filters, sort, empty state), `/game/[slug]` (module page; `/games/<slug>/*` reserved by Caddy), unknown slug → 404 (`Game not found`).
+- **Catalog (`portal/src/lib/catalog.ts`):** `01` `social_empires` (**Playable now**); `02` `social_wars`, `03` `empires_and_allies`, `04` `farmville_1`, `05` `cityville` (**In preservation**).
+- **Components:** `(site)/layout.tsx`, `PortalChrome.tsx`, `portal-context.tsx`, `SiteHeader.tsx`, `SiteFooter.tsx`, `HomeHero.tsx`, `GameCard.tsx`, `CatalogBrowser.tsx`, `GameModule.tsx`, `GameStage.tsx`, `Icons.tsx`.
+- **Quirk:** Kill stale `next start` processes and remove `.next` before rebuilding if port 3000 is occupied, otherwise Playwright reuses old chunks without test env vars.
 
 ## Slice 0A Findings (2026-12-25, Ruffle `0.9.0-nightly.2026.12.24`)
 - **Decision Locked:** **Web Ruffle** (self-hosted nightly) + Python `normalize_ruffle_amf` shim for PyAMF backends.
-- **`social_empires` (`AcidCaos/socialemperors`, JSON POST):**
-  - **Initial load:** PASS (0 console errors, `command.php` 200 OK).
-  - **Actions:** 3/10 (dismissed intro, selected Town Hall, trained Villager: Food `700->650`, XP `4->9`, Pop `6->7`). Blocked at tutorial step 2/7 ("Select the villager") due to a sprite click/hit-test issue under Ruffle — re-check in Slice 1C.
-  - **Reload:** PASS (server state persisted cleanly).
-  - **Upstream bugs caught:** `fx/p.miniFireball2.swf` returned 4x HTTP 500 (`urllib.request` not imported in `urlretrieve` fallback; lines 153/157 also miss `f` prefix). `templates/ruffle.html` line 116 has malformed `friendsInfo` flashvar (missing `=`, extra `}`).
-- **`empires_and_allies` (`AcidCaos/raisetheempires`, PyAMF/AMF3):**
-  - **AMF wire check (`#24697` / `#22965` CONFIRMED LIVE):** Ruffle nightly still sends `header_hex: 0000` (`amf_version: 0`) and AS3 Arrays as int-keyed `pyamf.MixedArray` dicts across all 6 captured gateway requests.
-  - **Initial load & reload:** PASS with upstream `normalize_ruffle_amf` shim (`0` console errors, `0` failed requests, `gateway.php` 200 OK, full island rendered). Mid-tutorial Barracks placement was not yet flushed before reload.
-  - **Actions:** 10/10 attempted (Build Barracks `5000->4800` coins, energy `25->23`, XP `0->2`, advanced through framing stage).
-  - **Env notes:** Upstream `templates/ruffle.html` has `LogLevel` typo (should be `logLevel`); `libscrc==1.8.1` has no Windows wheel past Python 3.10 (`cp310`); missing `instance/` dir crashes SQLite startup.
+- **`social_empires` (JSON POST):** Initial load PASS (`0` console errors, `command.php` 200 OK); 3/10 actions (blocked at tutorial step 2/7 sprite hit-test under Ruffle); reload PASS.
+- **`empires_and_allies` (PyAMF/AMF3):** AMF wire bugs `#24697` / `#22965` confirmed live; mitigated by `normalize_ruffle_amf` shim (`0` console errors, `gateway.php` 200 OK, 10/10 tutorial build actions attempted).
 
 ## Locked Architectural Decisions
-- **Product & Deployment:** Public web portal named **2010s Arcade**, deployed on **Vercel**.
-- **Runtime:** **Web Ruffle** (nightly, self-hosted) + Python `normalize_ruffle_amf` shim for AMF backends.
-- **Two Play Modes:**
-  - **Guest Play (No Login):** Ephemeral in-memory starter state (`guest_<random_id>`, zero PostgreSQL reads/writes, TTL-evicted) + persistent UI caution banner warning progress is not saved without Google login.
-  - **Google Account (Cloud Saves):** Supabase Google OAuth unlocks persistent saves in PostgreSQL. Facebook OAuth deferred to `BACKLOG.md`.
-- **3-Table Schema:**
-  - `user_profiles(user_id UUID PK, legacy_uid BIGINT GENERATED ALWAYS AS IDENTITY UNIQUE)` — starts at `10,000,000` (31-bit safe).
-  - `game_saves(user_id UUID, game_slug TEXT, save_data JSONB, active_lease_id UUID, updated_at TIMESTAMPTZ, PK(user_id, game_slug))`.
-  - `game_save_backups(id BIGINT PK, user_id UUID, game_slug TEXT, save_data JSONB, created_at TIMESTAMPTZ)` — session start or 15-min checkpoints only.
-- **Auth & Session Flow:** Verify Supabase asymmetric JWKS (`/.well-known/jwks.json`) once at launch -> mint sliding `HttpOnly; SameSite=Lax; Secure` game cookie behind a same-origin reverse proxy.
-- **Concurrency & Egress Control:** Separate tab-lease fencing (`active_lease_id`) from per-user command locking inside an in-memory LRU write-behind cache (flushed every 30–60s + shutdown).
+- **Deployment & Runtime:** Public web portal **2010s Arcade** on **Vercel**, Web Ruffle nightly (self-hosted), same-origin reverse proxy.
+- **Two Play Modes:** Guest Play (`guest_<random_id>`, strictly in-memory, zero DB writes, persistent caution banner) and Google Account cloud saves (Supabase OAuth + PostgreSQL; Facebook OAuth deferred to `BACKLOG.md`).
+- **3-Table Schema:** `user_profiles(user_id UUID PK, legacy_uid BIGINT IDENTITY UNIQUE starting 10,000,000)`, `game_saves(user_id, game_slug, save_data JSONB, active_lease_id UUID, updated_at TIMESTAMPTZ)`, `game_save_backups(id, user_id, game_slug, save_data, created_at)`.
+- **Auth & Concurrency:** Supabase asymmetric JWKS verified once at launch → sliding `HttpOnly; SameSite=Lax; Secure` cookie; `active_lease_id` fencing + per-user lock inside LRU write-behind cache (30–60s flush).
 - **Static Assets:** Pre-extract SWFs/sprites to Cloudflare R2 (10 GB free, $0 egress); strip runtime `urlretrieve` CDN scraping.
 
 ## Rejected Alternatives (Do Not Re-Suggest)
-- **No Desktop Wrapper (Electron/Flash):** Unnecessary after Slice 0A Web Ruffle GO (revisit only if Ruffle hits a hard blocker later).
-- **No Render Free Tier for Multi-Game:** 750 shared hrs/month suspends 7 services in 4.5 days + 5 GB bandwidth cap + ephemeral disk.
-- **No `crossdomain.xml` for Ruffle:** Ignored by WebAssembly Ruffle; use same-origin proxy + `upgradeToHttps: true`.
-- **No Per-Write `session_version` CAS:** Drops legitimate overlapping single-tab Flash requests. Use `active_lease_id` + per-user lock.
-- **No `PROMT.md` in Repo:** Retired to eliminate spec drift.
+- No Desktop Wrapper (Electron/Flash); No Render Free Tier for multi-game; No `crossdomain.xml` for Ruffle; No per-write `session_version` CAS; No `PROMT.md` in repo.
 
 ## Active Risks & Known Quirks
-- **Ruffle AMF (`#24697`, `#22965`):** Confirmed active in `0.9.0-nightly.2026.12.24`; mitigated by `normalize_ruffle_amf` shim.
-- **Ruffle Hit-Testing (SE tutorial step 2/7):** Newly trained villager could not be selected under tutorial spotlight; re-test on non-tutorial village in Slice 1C.
-- **Take-Two IP / DMCA:** Hosting copyrighted `.swf`/sprite assets carries DMCA risk on Vercel/Cloudflare/GitHub.
-- **Free-Tier Idle Policies:** Supabase Free pauses after 7 days idle with no auto-backups; Oracle Always Free reclaims idle VMs.
+- **Ruffle AMF (`#24697`, `#22965`):** Mitigated by `normalize_ruffle_amf` shim.
+- **Ruffle Hit-Testing (SE tutorial step 2/7):** Re-test on non-tutorial village in Slice 1C/2.
+- **Take-Two IP / DMCA:** Copyrighted `.swf`/sprite hosting risk.
+- **Free-Tier Idle Policies:** Supabase Free pauses after 7 days idle; Oracle Always Free reclaims idle VMs.

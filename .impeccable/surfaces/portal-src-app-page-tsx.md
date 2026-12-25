@@ -6,6 +6,7 @@ related_targets:
   - "portal/src/app/(site)/layout.tsx"
   - "portal/src/app/(site)/games/page.tsx"
   - "portal/src/app/(site)/game/[slug]/page.tsx"
+  - "portal/src/app/(site)/not-found.tsx"
   - "portal/src/components/PortalChrome.tsx"
   - "portal/src/components/SiteHeader.tsx"
   - "portal/src/components/SiteFooter.tsx"
@@ -14,23 +15,25 @@ related_targets:
   - "portal/src/components/CatalogBrowser.tsx"
   - "portal/src/components/GameModule.tsx"
   - "portal/src/components/GameStage.tsx"
-  - "portal/src/lib/catalog.ts"
+  - "portal/src/components/Icons.tsx"
+  - "portal/src/app/globals.css"
+  - "portal/src/app/layout.tsx"
 ---
 
-# Surface Brief — 2010s Arcade Storefront (`/`, `/games`, `/game/[slug]`)
+# Surface Brief — 2010s Arcade Editorial Paper-and-Ink Adaptation (`/`, `/games`, `/game/[slug]`)
 
-- **Target:** `portal/src/app/(site)/` route group with shared `PortalChrome`, `SiteHeader`, `SiteFooter`, and `portal/src/app/globals.css`. Replaces the removed `portal/src/app/page.tsx` + `ArcadeShell.tsx` + curved-crease components.
-- **Mode:** `experience`
-- **Audience:** Players revisiting classic 2010s Flash games (`Social Empires` first) in a modern browser without plugins, choosing instant ephemeral Guest Play or persistent Google Account cloud saves.
-- **Job:** Present 2010s Arcade as a trustworthy game storefront: real top navigation, clear playable versus in-preservation status, independent module page per title, one-action Guest or Google launch for the verified playable title, and unmistakable Guest non-persistence warning.
-- **Proof:** Live same-origin game launch (`POST /api/games/social_empires/launch`), persistent Guest caution `role="status"` strip, factual catalog (`social_empires` playable; `social_wars`, `empires_and_allies`, `farmville_1`, `cityville` in preservation), original 16:9 illustrated covers disclosed as illustrations.
-- **Constraints:** Preserve every Playwright E2E selector and `AGENTS.md` invariant: `2010s Arcade` `<h1>`, unique `Sign in with Google` and `Play as Guest` buttons, exactly one `role="status"` with the exact Guest caution copy, `iframe[data-testid="game-frame"]` targeting `/games/social_empires/`, zero `/facebook/i` mentions, `role="alert"` errors, `prefers-reduced-motion`, AA contrast. Keep the existing cream paper background; remove all curved shell/ribbon markup and CSS.
+- **Target:** `portal/src/app/(site)/` route group, shared chrome (`PortalChrome`, `SiteHeader`, `SiteFooter`), catalog/game components, `portal/src/app/layout.tsx`, and `portal/src/app/globals.css`.
+- **Mode:** `operate`
+- **Pinned World:** `id: paper-folds-pleats-deployable-curved-crease-shell` — adapted strictly as a **visual design system** (palette, typography, hairline geometry, arched editorial controls) onto the existing game-platform layout.
+- **Audience:** Players revisiting classic 2010s Flash social/strategy games in a modern browser who need immediate scanability to distinguish playable games from preservation-queue titles and choose Guest Play or Google cloud saves.
+- **Job:** Deliver a cohesive monochrome cotton-paper and charcoal-ink game platform where navigation, search/filter controls, game launch, and persistent Guest warnings read with calm archival precision — zero architectural showcase widgets or decorative physics.
+- **Constraints:** Preserve existing routes (`/`, `/games`, `/game/[slug]`), game launch wiring (`/games/social_empires/`), auth/cookie logic, guest isolation, exact Guest caution banner copy (`role="status"`), and all Playwright `data-testid` / role selectors. Zero banned legacy classes (`.curved-footer`, `.curved-nav-ribbon`, `.curved-nav-svg`, `.shell-canvas-wrap`, `.shell-figure`, `.plate-rail`, `.hero-arc-layer`, `.plates-band`), zero folding disc canvas, zero `Bend` slider or state toggles, zero `Plan & Section` diagrams, zero curved bottom dock.
 
 ## Direction contract
 
-- **THESIS:** A clean, dark-chrome game storefront set on the preserved cream paper background. Chrome (top navbar, persistent Guest strip, conventional footer) frames a cream catalog; each game gets a real module page instead of one monolithic wall of decorative plates. Every trace of the curved-crease shell and curved bottom ribbon is gone.
-- **OWN-WORLD:** `Cream Storefront` — preserved cream radial paper ground (`#fbfaf6` → `#f2efe6` → `#eae6dc`), subtle paper fiber grain, slate chrome (`#141a22`, `#121922` stage, `#1b2531` panels), amber accent (`#ffb224` / `#1c1300`), Barlow Condensed display, IBM Plex Sans body/UI, flat bordered cards, 16:9 original vector covers, status badges (`Playable now` green, `In preservation` neutral).
-- **STORY:** A visitor lands on `/`, sees the real top navbar and clear choice (`Play as Guest` or `Sign in with Google`), browses five honest game cards, optionally opens `/games` to filter/search/sort, opens any game's module page at `/game/[slug]`, and launches Social Empires as Guest into an inline dark stage while the Guest caution strip remains visible. Queued titles explain preservation status with no play button.
-- **FIRST VIEWPORT:** Sticky dark 64px header with `10s 2010s Arcade` brand, `Home`, `Games`, `Titles` disclosure, and single `Sign in` link; amber-tinted Guest caution strip directly below; cream hero with `FLASH-ERA WORLDS, BACK IN THE BROWSER` kicker, monumental `2010s Arcade`, lead, amber `Play as Guest`, paper/white `Sign in with Google`, platform facts, and featured Social Empires cover card.
-- **FORM:** `seededFrom: cream-paper-slate-storefront`. User directives: remove the curved-crease shell and curved ribbon footer completely; keep the current background color unchanged; build a real top navbar and a module page per game with truthful playable status.
-- **FINISH:** Verified with frozen catalog unit tests and `platform-shell.spec.ts`, existing `auth-guest.spec.ts` and `isolation.spec.ts` unchanged and passing; refreshed `DESIGN.md`, `PRODUCT.md`, `.impeccable/design.json`, `.impeccable/review/*.png`, and `brain/screenshots/*.jpg`.
+- **THESIS:** Classic 2010s Flash preservation dressed in crisp cotton paper, charcoal hairlines, and geometer's italic serif — treating a living game library like a quiet, trustworthy printed catalogue while preserving every familiar storefront workflow.
+- **OWN-WORLD:** `id: paper-folds-pleats-deployable-curved-crease-shell` (Editorial Adaptation) — warm cotton paper ground (`#fbfaf6` → `#f4f2ec` 54% → `#e8e4da`, with faint multiplicative fiber grain), soft black ink (`#141413`), deep charcoal primary surfaces (`#1e1e1d`), muted graphite secondary inks (`#4e4d49`, `#5c5b56` — WCAG AA ≥ 5.36:1 across the paper falloff, 6.08:1 on `#f4f2ec`), crisp 1px charcoal hairlines, subtle graphite offset shadows, `Bodoni Moda` italic serif for display/titles/arched-button labels, `IBM Plex Sans` for tracked uppercase micro-labels/nav/body/controls, and one faint decorative 1px hero compass arc (non-interactive, unobstructed).
+- **STORY:** A visitor arrives at a calm cotton-paper header with monochrome `10s` mark, tracked uppercase `HOME` / `GAMES` / `TITLES` links, and a circular-arrow `Sign in` control; reads the hairline-framed Guest caution strip; sees the compact italic serif `2010s Arcade` hero beside the indexed Featured Game card (`01` · `Social Empires`), launches straight into the dark-framed Ruffle stage or signs in with Google, browses/filters the 5-title indexed catalog (`01`–`05`, section `01` **“The collection”**) on `/` or `/games`, and inspects each game's honest preservation module at `/game/[slug]`.
+- **FIRST VIEWPORT:** Sticky 68px cotton-paper header (`rgba(245, 243, 237, 0.94)`, `backdrop-filter: blur(10px)`, 1px bottom hairline), minimal monochrome `10s` monogram + italic serif `2010s Arcade`, tracked uppercase `HOME`, `GAMES`, `TITLES ▾`, and hairline `Sign in` pill with circular arrow badge; parchment-tinted Guest caution strip (`#eae5d8`) directly underneath; compact two-column hero (`1.16fr/0.84fr`, max `3.7rem` gap, `clamp(2.1rem, 3.9vw, 3.3rem)` top padding / `clamp(2rem, 3.4vw, 2.85rem)` bottom padding) with eyebrow label, compact `clamp(2.55rem, 4.3vw, 3.75rem)` italic serif `2010s Arcade` headline (60px at 1440px, 457px-tall hero), crisp lead, solid charcoal arched-top `Play as Guest` button, 1px hairline arched-top `Sign in with Google` button, dot-separated runtime meta line, and right-column Featured Game card (`Social Empires` + `Playable now` + plate `01` + `Open game page` with circular arrow badge) over a single faint 1px compass arc. Catalog section `01` **“The collection”** uses the reduced `clamp(1.7rem, 2.5vw, 2.15rem)` section title.
+- **FORM:** `pinned: paper-folds-pleats-deployable-curved-crease-shell` (visual grammar only). Mode: `operate`. Hard exclusions honored: zero 3D/2D folding disc, zero canvas mesh, zero `Bend` slider, zero `Flat/Curving/Stable/Buckled/Reversed` toggles, zero `Invert/Lock/Compare` buttons, zero `Plan & Section` math diagrams, zero curvature readouts, zero curved bottom dock/tray. Game-platform layout, routes, uncropped 16:9 covers, and all E2E contracts preserved.
+- **FINISH:** Verify with `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, and `npx playwright test` (all 10 existing tests passing); inspect desktop (`1440×1000` full-page) and mobile (`390×844` full-page) captures; update `DESIGN.md`, `PRODUCT.md`, `.impeccable/design.json`, and `brain/STATE.md` (<= 80 lines). Implementation commit `6572ccf`.

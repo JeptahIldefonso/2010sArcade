@@ -1,301 +1,400 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-25T12:00:00Z",
-  "seededFrom": "cream-paper-slate-storefront",
-  "title": "Design System: 2010s Arcade ? Cream Storefront",
+  "generatedAt": "2026-12-25T16:00:00Z",
+  "seededFrom": "paper-folds-pleats-deployable-curved-crease-shell",
+  "title": "Design System: 2010s Arcade — Editorial Paper & Ink",
   "extensions": {
     "colorMeta": {
-      "paper-cream": {
+      "paper": {
         "role": "neutral",
-        "displayName": "Paper Cream",
-        "canonical": "#f2efe6",
+        "displayName": "Cotton Paper",
+        "canonical": "#f4f2ec",
         "tonalRamp": [
-          "#444340",
-          "#6f6e6a",
-          "#a09e98",
-          "#d0cec6",
-          "#f4f2eb",
-          "#f7f5f0",
-          "#faf9f6",
-          "#fdfcfb"
+          "#444442",
+          "#757471",
+          "#9c9b97",
+          "#c8c6c2",
+          "#f4f2ec",
+          "#f6f4ef",
+          "#f8f6f2",
+          "#faf9f6"
         ]
       },
-      "paper-highlight": {
+      "paper-bright": {
         "role": "neutral",
-        "displayName": "Paper Highlight",
-        "canonical": "#fbfaf6",
+        "displayName": "Paper Bright",
+        "canonical": "#faf8f3",
         "tonalRamp": [
-          "#464645",
-          "#737371",
-          "#a6a5a2",
-          "#d8d7d4",
-          "#fcfbf8",
-          "#fdfcf9",
-          "#fdfdfc",
-          "#fefefd"
+          "#464544",
+          "#787775",
+          "#a09f9c",
+          "#cdcbc7",
+          "#faf8f3",
+          "#fbf9f5",
+          "#fcfaf7",
+          "#fdfcf9"
+        ]
+      },
+      "paper-card": {
+        "role": "neutral",
+        "displayName": "Paper Card",
+        "canonical": "#f8f6f0",
+        "tonalRamp": [
+          "#454543",
+          "#777673",
+          "#9f9d9a",
+          "#cbcac5",
+          "#f8f6f0",
+          "#f9f7f2",
+          "#faf9f5",
+          "#fcfbf8"
         ]
       },
       "paper-tint": {
         "role": "neutral",
         "displayName": "Paper Tint",
-        "canonical": "#eae6dc",
+        "canonical": "#ece8df",
         "tonalRamp": [
-          "#42403e",
-          "#6c6a65",
-          "#9a9891",
-          "#c9c6bd",
-          "#eeebe2",
-          "#f2f0e9",
-          "#f7f6f2",
-          "#fbfbf9"
+          "#42413e",
+          "#716f6b",
+          "#97948f",
+          "#c2beb7",
+          "#ece8df",
+          "#efece4",
+          "#f2efe9",
+          "#f6f4f0"
+        ]
+      },
+      "paper-footer": {
+        "role": "neutral",
+        "displayName": "Paper Footer",
+        "canonical": "#eeebe3",
+        "tonalRamp": [
+          "#434240",
+          "#72716d",
+          "#989691",
+          "#c3c1ba",
+          "#eeebe3",
+          "#f1eee7",
+          "#f3f1ec",
+          "#f7f5f2"
+        ]
+      },
+      "paper-notice": {
+        "role": "neutral",
+        "displayName": "Paper Notice",
+        "canonical": "#eae5d8",
+        "tonalRamp": [
+          "#42403c",
+          "#706e68",
+          "#96938a",
+          "#c0bcb1",
+          "#eae5d8",
+          "#ede9de",
+          "#f1ede4",
+          "#f5f3ec"
         ]
       },
       "ink": {
         "role": "primary",
         "displayName": "Ink",
-        "canonical": "#171c22",
+        "canonical": "#141413",
         "tonalRamp": [
-          "#06080a",
-          "#0b0d10",
-          "#0f1216",
-          "#14181d",
-          "#41454a",
-          "#6f7276",
-          "#a7a9ab",
-          "#d5d6d7"
+          "#060605",
+          "#0a0a09",
+          "#0d0d0c",
+          "#101010",
+          "#141413",
+          "#3a3a39",
+          "#5f5f5f",
+          "#8e8e8e"
+        ]
+      },
+      "ink-charcoal": {
+        "role": "neutral",
+        "displayName": "Ink Charcoal",
+        "canonical": "#1e1e1d",
+        "tonalRamp": [
+          "#080808",
+          "#0e0e0e",
+          "#131313",
+          "#191918",
+          "#1e1e1d",
+          "#424241",
+          "#666665",
+          "#939393"
         ]
       },
       "ink-soft": {
         "role": "neutral",
         "displayName": "Ink Soft",
-        "canonical": "#333c46",
+        "canonical": "#32312e",
         "tonalRamp": [
-          "#0e1114",
-          "#171c20",
-          "#22282e",
-          "#2c343c",
-          "#585f67",
-          "#81868c",
-          "#b1b5b9",
-          "#dadcde"
+          "#0e0e0d",
+          "#181816",
+          "#201f1d",
+          "#292826",
+          "#32312e",
+          "#53524f",
+          "#747371",
+          "#9d9c9b"
         ]
       },
       "ink-secondary": {
         "role": "neutral",
         "displayName": "Ink Secondary",
-        "canonical": "#4c565f",
+        "canonical": "#4e4d49",
         "tonalRamp": [
-          "#15181b",
-          "#23282c",
-          "#32393f",
-          "#414a52",
-          "#6c747c",
-          "#90969c",
-          "#bbbfc2",
-          "#dfe1e2"
+          "#161614",
+          "#252523",
+          "#32312f",
+          "#403f3c",
+          "#4e4d49",
+          "#6a6966",
+          "#878683",
+          "#aaaaa8"
         ]
       },
       "ink-muted": {
         "role": "neutral",
         "displayName": "Ink Muted",
-        "canonical": "#636d77",
+        "canonical": "#5c5b56",
         "tonalRamp": [
-          "#1c1f21",
-          "#2e3237",
-          "#41484f",
-          "#555e66",
-          "#7f878f",
-          "#9ea4ab",
-          "#c4c8cb",
-          "#e3e5e7"
+          "#1a1918",
+          "#2c2c29",
+          "#3b3a37",
+          "#4b4b47",
+          "#5c5b56",
+          "#767571",
+          "#908f8c",
+          "#b1b0ae"
         ]
       },
-      "chrome": {
+      "stage-bg": {
         "role": "neutral",
-        "displayName": "Slate Chrome",
-        "canonical": "#141a22",
+        "displayName": "Stage Ground",
+        "canonical": "#161615",
         "tonalRamp": [
-          "#06070a",
-          "#090c10",
-          "#0d1116",
-          "#11161d",
-          "#3e434a",
-          "#6d7176",
-          "#a6a8ab",
-          "#d5d6d7"
+          "#060606",
+          "#0b0b0a",
+          "#0e0e0d",
+          "#121211",
+          "#161615",
+          "#3b3b3a",
+          "#616160",
+          "#8f8f8f"
         ]
       },
-      "chrome-panel": {
+      "stage-panel": {
         "role": "neutral",
-        "displayName": "Chrome Panel",
-        "canonical": "#1b2531",
+        "displayName": "Stage Panel",
+        "canonical": "#1f1f1d",
         "tonalRamp": [
-          "#080a0e",
-          "#0c1117",
-          "#121820",
-          "#17202a",
-          "#444c56",
-          "#72787f",
-          "#a8acb1",
-          "#d6d8da"
+          "#090908",
+          "#0f0f0e",
+          "#141413",
+          "#191918",
+          "#1f1f1d",
+          "#434341",
+          "#676765",
+          "#939393"
         ]
       },
-      "chrome-text": {
+      "stage-border": {
         "role": "neutral",
-        "displayName": "Chrome Text",
-        "canonical": "#f7f4ec",
+        "displayName": "Stage Border",
+        "canonical": "#3a3935",
+        "tonalRamp": [
+          "#10100f",
+          "#1c1b19",
+          "#252422",
+          "#302f2b",
+          "#3a3935",
+          "#5a5955",
+          "#797876",
+          "#a0a09e"
+        ]
+      },
+      "stage-ink": {
+        "role": "neutral",
+        "displayName": "Stage Ink",
+        "canonical": "#f5f3ed",
         "tonalRamp": [
           "#454442",
-          "#72706d",
-          "#a3a19c",
-          "#d4d2cb",
-          "#f8f6ef",
-          "#faf8f3",
-          "#fcfbf8",
-          "#fefdfc"
+          "#767572",
+          "#9d9c98",
+          "#c9c7c2",
+          "#f5f3ed",
+          "#f7f5f0",
+          "#f8f7f3",
+          "#faf9f6"
         ]
       },
-      "chrome-muted": {
+      "stage-muted": {
         "role": "neutral",
-        "displayName": "Chrome Muted",
-        "canonical": "#aeb9c6",
+        "displayName": "Stage Muted",
+        "canonical": "#b7b5ae",
         "tonalRamp": [
-          "#313437",
-          "#50555b",
-          "#737a83",
-          "#969faa",
-          "#bdc6d0",
-          "#cdd4dc",
-          "#e0e4e9",
-          "#f0f2f5"
+          "#333331",
+          "#585754",
+          "#75746f",
+          "#96948f",
+          "#b7b5ae",
+          "#c3c1bb",
+          "#cecdc8",
+          "#dcdbd8"
         ]
       },
-      "accent-amber": {
-        "role": "accent",
-        "displayName": "Accent Amber",
-        "canonical": "#ffb224",
-        "tonalRamp": [
-          "#47320a",
-          "#755211",
-          "#a87518",
-          "#db991f",
-          "#ffc04b",
-          "#ffcf77",
-          "#ffe2ac",
-          "#fff1d8"
-        ]
-      },
-      "accent-ink": {
-        "role": "neutral",
-        "displayName": "Accent Ink",
-        "canonical": "#1c1300",
-        "tonalRamp": [
-          "#080500",
-          "#0d0900",
-          "#120d00",
-          "#181000",
-          "#453d2e",
-          "#726d61",
-          "#a9a59e",
-          "#d6d5d1"
-        ]
-      },
-      "success": {
+      "live-dot": {
         "role": "success",
-        "displayName": "Playable Green",
-        "canonical": "#0d5641",
+        "displayName": "Playable Dot",
+        "canonical": "#c9d9be",
         "tonalRamp": [
-          "#041812",
-          "#06281e",
-          "#09392b",
-          "#0b4a38",
-          "#397463",
-          "#699689",
-          "#a3bfb7",
-          "#d3e1dd"
+          "#383d35",
+          "#60685b",
+          "#818b7a",
+          "#a5b29c",
+          "#c9d9be",
+          "#d2dfc8",
+          "#dae5d3",
+          "#e5ede0"
+        ]
+      },
+      "queue-bg": {
+        "role": "neutral",
+        "displayName": "Preservation Badge Ground",
+        "canonical": "#eae7df",
+        "tonalRamp": [
+          "#42413e",
+          "#706f6b",
+          "#96948f",
+          "#c0bdb7",
+          "#eae7df",
+          "#edebe4",
+          "#f1efe9",
+          "#f5f3f0"
+        ]
+      },
+      "queue-ink": {
+        "role": "neutral",
+        "displayName": "Preservation Badge Ink",
+        "canonical": "#474641",
+        "tonalRamp": [
+          "#141412",
+          "#22221f",
+          "#2d2d2a",
+          "#3a3935",
+          "#474641",
+          "#64645f",
+          "#82817e",
+          "#a7a6a4"
         ]
       },
       "danger": {
         "role": "danger",
-        "displayName": "Alert Red",
-        "canonical": "#8f241d",
+        "displayName": "Alert Ink",
+        "canonical": "#7a231c",
         "tonalRamp": [
-          "#280a08",
-          "#42110d",
-          "#5e1813",
-          "#7b1f19",
-          "#a34b46",
-          "#ba7773",
-          "#d4aca9",
-          "#ebd8d6"
+          "#220a08",
+          "#3b110d",
+          "#4e1612",
+          "#641d17",
+          "#7a231c",
+          "#8f4640",
+          "#a56965",
+          "#bf9592"
+        ]
+      },
+      "danger-bg": {
+        "role": "danger",
+        "displayName": "Alert Ground",
+        "canonical": "#f6e7e4",
+        "tonalRamp": [
+          "#454140",
+          "#766f6d",
+          "#9d9492",
+          "#cabdbb",
+          "#f6e7e4",
+          "#f7ebe8",
+          "#f9efed",
+          "#fbf3f2"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Hero title and page H1 in Barlow Condensed 700/800."
+        "purpose": "Compact home hero title 2010s Arcade in Bodoni Moda italic 400, clamp(2.55rem, 4.3vw, 3.75rem), line-height 0.94, letter-spacing -0.03em (60px at 1440px, ~41px mobile)."
       },
       "headings": {
-        "displayName": "Section Headings",
-        "purpose": "Section titles and game card titles in Barlow Condensed 700."
+        "displayName": "Headings",
+        "purpose": "Section titles in Bodoni Moda italic 400 at clamp(1.7rem, 2.5vw, 2.15rem) (34px max); page/game module H1s at clamp(2.9rem, 5.2vw, 4.4rem) and clamp(2.85rem, 5vw, 4.4rem); card titles 1.52rem; title-menu and footer links italic serif."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Descriptions, prose, navigation, and controls in IBM Plex Sans 400/500."
+        "purpose": "Lead prose, descriptions, catalog controls, and navigation in IBM Plex Sans 400/500/600."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Uppercase tracked kickers, footer headings, and status labels in IBM Plex Sans 600."
+        "purpose": "Uppercase tracked kickers, nav links, status pills, genre tags, plate numerals context, and footer headings in IBM Plex Sans 500 with 0.07em-0.16em tracking."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Guest session identifier (stage-guest-id) only, in ui-monospace stack at 0.72rem."
       }
     },
     "shadows": [
       {
-        "name": "card",
-        "value": "0 1px 2px rgba(23, 28, 34, 0.06), 0 10px 24px -18px rgba(23, 28, 34, 0.45)",
-        "purpose": "Resting catalog and game card elevation on the cream sheet."
+        "name": "paper",
+        "value": "0 1px 0 rgba(255, 255, 255, 0.72) inset, 0 12px 28px -22px rgba(20, 20, 19, 0.38)",
+        "purpose": "Resting game cards and featured card elevation on the cotton-paper sheet."
       },
       {
-        "name": "card-hover",
-        "value": "0 2px 4px rgba(23, 28, 34, 0.08), 0 22px 36px -22px rgba(23, 28, 34, 0.48)",
-        "purpose": "Hover lift for interactive game cards."
+        "name": "paper-hover",
+        "value": "0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 22px 42px -24px rgba(20, 20, 19, 0.45)",
+        "purpose": "Hover lift for interactive cards."
       },
       {
-        "name": "feature-card",
-        "value": "0 2px 4px rgba(23, 28, 34, 0.05), 0 28px 50px -34px rgba(23, 28, 34, 0.55)",
-        "purpose": "Featured hero game card on the landing page."
+        "name": "arch-primary",
+        "value": "0 1px 2px rgba(20, 20, 19, 0.2), 0 14px 26px -18px rgba(20, 20, 19, 0.55)",
+        "purpose": "Solid charcoal arched primary button resting shadow."
       },
       {
-        "name": "stage-frame",
-        "value": "0 24px 48px -24px rgba(0, 0, 0, 0.7)",
-        "purpose": "Inline dark game stage iframe frame."
-      },
-      {
-        "name": "header",
-        "value": "0 8px 20px -16px rgba(0, 0, 0, 0.7)",
-        "purpose": "Subtle separation under the sticky slate header."
+        "name": "arch-paper",
+        "value": "0 2px 0 rgba(20, 20, 19, 0.08) inset, 0 1px 2px rgba(20, 20, 19, 0.05)",
+        "purpose": "Hairline-bordered paper secondary arched button resting shadow."
       },
       {
         "name": "titles-panel",
-        "value": "0 24px 48px -18px rgba(0, 0, 0, 0.65)",
+        "value": "0 24px 48px -20px rgba(20, 20, 19, 0.35)",
         "purpose": "Floating Titles disclosure panel."
+      },
+      {
+        "name": "stage-frame",
+        "value": "0 24px 48px -24px rgba(0, 0, 0, 0.72)",
+        "purpose": "Dark inline Ruffle gameplay iframe frame."
       }
     ],
     "motion": [
       {
         "name": "ease",
         "value": "cubic-bezier(0.22, 1, 0.36, 1)",
-        "purpose": "Default UI transitions for cards, buttons, and disclosure chevrons."
+        "purpose": "Default UI transitions for cards, buttons, chevrons, and arrow badges."
       },
       {
         "name": "card-hover",
-        "value": "transform 180ms cubic-bezier(0.22, 1, 0.36, 1)",
-        "purpose": "Game card lift and cover scale on hover."
+        "value": "transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Game card lift, border darken, and cover scale on hover."
+      },
+      {
+        "name": "arrow-badge",
+        "value": "background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Circular arrow badge inversion and diagonal nudge on parent hover."
       }
     ],
     "breakpoints": [
       {
-        "name": "desktop-compact",
+        "name": "catalog-two-col",
         "value": "1040px"
       },
       {
@@ -321,74 +420,83 @@
       "name": "Site Header",
       "kind": "header",
       "refersTo": "header",
-      "description": "Sticky 64px dark slate top navigation bar with brand, real text links, Titles disclosure, and account state; collapses to a mobile menu sheet under 940px.",
-      "html": "<header class=\"site-header\"><div class=\"header-inner\"><a class=\"brand\" href=\"/\"><span class=\"brand-mark\">10s</span><span class=\"brand-name\">2010s Arcade</span></a><nav class=\"primary-nav\" aria-label=\"Primary\"><a class=\"nav-link\" href=\"/\">Home</a><a class=\"nav-link\" href=\"/games\">Games</a><button class=\"nav-link nav-link--button\" type=\"button\" aria-expanded=\"false\" aria-controls=\"titles-menu-panel\">Titles</button></nav><div class=\"header-account\"><a class=\"header-signin\" href=\"/#start\">Sign in</a></div></div></header>",
-      "css": ".site-header { position: sticky; top: 0; z-index: 100; background: #141a22; color: #f7f4ec; border-bottom: 1px solid #2b3746; } .header-inner { width: min(1320px, 100%); height: 64px; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2rem); display: flex; align-items: center; gap: clamp(0.85rem, 2.2vw, 2rem); } .nav-link--active { color: #fff; background: rgba(255,255,255,0.08); box-shadow: inset 0 -2px 0 #ffb224; }"
+      "description": "Sticky 68px cotton-paper top navigation bar (rgba(245,243,237,0.94), blur(10px), 1px charcoal hairline) with circular monochrome 10s monogram, italic Bodoni Moda brand, tracked uppercase HOME / GAMES / TITLES disclosure, and a hairline Sign in pill with circular arrow badge; collapses to a paper mobile sheet under 940px.",
+      "html": "<header class=\"site-header\"><div class=\"header-inner\"><a class=\"brand\" href=\"/\" aria-label=\"2010s Arcade home\"><span class=\"brand-mark\" aria-hidden=\"true\">10s</span><span class=\"brand-name\">2010s Arcade</span></a><nav class=\"primary-nav\" aria-label=\"Primary\"><a class=\"nav-link nav-link--active\" href=\"/\" aria-current=\"page\">Home</a><a class=\"nav-link\" href=\"/games\">Games</a><div class=\"titles-menu\"><button class=\"nav-link nav-link--button\" type=\"button\" aria-expanded=\"false\" aria-controls=\"titles-menu-panel\">Titles</button></div></nav><div class=\"header-account\"><a class=\"header-signin\" href=\"/#start\"><span>Sign in</span><span class=\"arrow-circle arrow-circle--sm\" aria-hidden=\"true\">↗</span></a></div><button class=\"mobile-menu-button\" type=\"button\" aria-label=\"Open menu\" aria-controls=\"mobile-nav-panel\">…</button></div></header>",
+      "css": ".site-header { position: sticky; top: 0; z-index: 100; background: rgba(245, 243, 237, 0.94); color: #141413; border-bottom: 1px solid rgba(20, 20, 19, 0.22); backdrop-filter: blur(10px); } .header-inner { width: min(1320px, 100%); height: 68px; margin: 0 auto; padding: 0 clamp(1.1rem, 3.2vw, 2.4rem); display: flex; align-items: center; gap: clamp(0.9rem, 2.5vw, 2.2rem); } .nav-link { font-family: var(--font-body), \"IBM Plex Sans\", sans-serif; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: #4e4d49; border-bottom: 1px solid transparent; } .nav-link--active { color: #141413; font-weight: 600; border-bottom-color: #141413; } .header-signin { border: 1px solid rgba(20, 20, 19, 0.36); border-radius: 999px; background: #faf8f3; font-family: var(--font-display), Georgia, serif; font-style: italic; font-weight: 500; font-size: 0.98rem; }"
     },
     {
       "name": "Guest Caution Strip",
       "kind": "banner",
       "refersTo": "guest-strip",
-      "description": "Single persistent role=\"status\" strip below the header while signed out; exact caution copy warns that Guest progress is not saved.",
-      "html": "<div class=\"guest-strip\" role=\"status\" aria-live=\"polite\" data-testid=\"guest-caution-banner\"><div class=\"guest-strip-inner\"><p>Playing as Guest ? progress will not be saved. Sign in with Google to save your progress to the cloud.</p></div></div>",
-      "css": ".guest-strip { background: #fff3d6; border-bottom: 1px solid #e3c280; color: #4a3712; font-size: 0.86rem; line-height: 1.4; } .guest-strip-inner { width: min(1320px, 100%); margin: 0 auto; padding: 0.6rem clamp(1rem, 3vw, 2rem); display: flex; align-items: center; justify-content: center; gap: 0.55rem; text-align: center; }"
+      "description": "Single persistent role=\"status\" strip below the header while signed out; exact caution copy warns that Guest progress is not saved and points to Google cloud saves.",
+      "html": "<div class=\"guest-strip\" role=\"status\" aria-live=\"polite\" data-testid=\"guest-caution-banner\"><div class=\"guest-strip-inner\"><p>Playing as Guest — progress will not be saved. Sign in with Google to save your progress to the cloud.</p></div></div>",
+      "css": ".guest-strip { background: #eae5d8; border-bottom: 1px solid rgba(20, 20, 19, 0.22); color: #272622; font-size: 0.82rem; line-height: 1.45; letter-spacing: 0.01em; } .guest-strip-inner { width: min(1320px, 100%); margin: 0 auto; padding: 0.58rem clamp(1.1rem, 3.2vw, 2.4rem); display: flex; align-items: center; justify-content: center; gap: 0.55rem; text-align: center; }"
     },
     {
-      "name": "Primary Accent Button",
+      "name": "Arched Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Warm amber primary action with dark ink label and a physical bottom edge.",
+      "description": "Solid charcoal arched-top primary action with cream italic Bodoni Moda label, flat baseline, and soft graphite lift shadow.",
       "html": "<button class=\"btn btn--primary btn--lg\" type=\"button\">Play as Guest</button>",
-      "css": ".btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 42px; padding: 0 1.1rem; border-radius: 6px; border: 1px solid transparent; font-family: \"IBM Plex Sans\", sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; } .btn--lg { min-height: 50px; padding: 0 1.35rem; font-size: 0.97rem; } .btn--primary { background: #ffb224; color: #1c1300; border-color: #d88b06; box-shadow: inset 0 1px 0 rgba(255,255,255,0.38), 0 2px 0 #b87807; } .btn--primary:hover:not(:disabled) { background: #ffc14a; transform: translateY(-1px); }"
+      "css": ".btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.65rem; min-height: 44px; padding: 0.15rem 1.35rem 0; border: 1px solid transparent; border-radius: 50% 50% 2px 2px / 14px 14px 2px 2px; font-family: var(--font-display), Georgia, serif; font-style: italic; font-weight: 500; font-size: 1.05rem; } .btn--lg { min-height: 52px; padding: 0.35rem 1.75rem 0.05rem; border-radius: 50% 50% 2px 2px / 18px 18px 2px 2px; font-size: 1.12rem; } .btn--primary { background: #1e1e1d; color: #faf8f3; border-color: #141413; box-shadow: 0 1px 2px rgba(20, 20, 19, 0.2), 0 14px 26px -18px rgba(20, 20, 19, 0.55); } .btn--primary:hover:not(:disabled) { background: #0d0d0c; transform: translateY(-1px); }"
     },
     {
-      "name": "Paper Secondary Button",
+      "name": "Arched Paper Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Light paper secondary action used for Sign in with Google, outlined with a hover border and white Google fill.",
+      "description": "Hairline-bordered paper-bright arched secondary action used for Sign in with Google (Google button fill #fcfbf8) and View game page, with circular arrow badge and charcoal hover inversion.",
       "html": "<button class=\"btn btn--paper btn--lg btn--google\" type=\"button\">Sign in with Google</button>",
-      "css": ".btn--paper { background: #fbfaf6; color: #171c22; border-color: rgba(23,28,34,0.34); box-shadow: inset 0 1px 0 rgba(255,255,255,0.75); } .btn--paper:hover:not(:disabled) { border-color: #171c22; background: #ffffff; transform: translateY(-1px); } .btn--google { background: #ffffff; }"
+      "css": ".btn--paper { background: #faf8f3; color: #141413; border-color: rgba(20, 20, 19, 0.36); box-shadow: 0 2px 0 rgba(20, 20, 19, 0.08) inset, 0 1px 2px rgba(20, 20, 19, 0.05); } .btn--paper:hover:not(:disabled) { border-color: #141413; background: #ffffff; transform: translateY(-1px); } .btn--google { background: #fcfbf8; } .arrow-circle { width: 26px; height: 26px; border: 1px solid rgba(20, 20, 19, 0.36); border-radius: 999px; } .btn--paper:hover:not(:disabled) .arrow-circle { background: #1e1e1d; color: #faf8f3; border-color: #1e1e1d; transform: translate(1px, -1px); }"
     },
     {
       "name": "Game Card",
       "kind": "card",
       "refersTo": "game-card",
-      "description": "Flat bordered 16:9 catalog card with original illustrated cover, status badge, title, tagline, and genre tags; links to /game/[slug].",
-      "html": "<article class=\"game-card\" data-slug=\"social_empires\" data-status=\"playable\"><a class=\"game-card-link\" href=\"/game/social_empires\"><div class=\"game-card-media\"><img class=\"game-card-cover\" src=\"/games/social_empires/cover.svg\" alt=\"Original illustration of a sunny medieval village and castle on green hills\" /><span class=\"status-badge status-badge--playable\"><span class=\"status-dot\"></span>Playable now</span></div><div class=\"game-card-body\"><h3 class=\"game-card-title\">Social Empires</h3><p class=\"game-card-tagline\">Build a kingdom, raise an army, and rule a cartoon medieval world.</p><ul class=\"game-card-tags\"><li class=\"tag\">Strategy</li><li class=\"tag\">Social</li><li class=\"tag\">Fantasy</li></ul></div></a></article>",
-      "css": ".game-card-link { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid rgba(23,28,34,0.17); border-radius: 9px; background: rgba(251,250,246,0.8); color: inherit; box-shadow: 0 1px 2px rgba(23,28,34,0.06), 0 10px 24px -18px rgba(23,28,34,0.45); transition: transform 180ms cubic-bezier(0.22,1,0.36,1), box-shadow 180ms cubic-bezier(0.22,1,0.36,1); } .game-card-link:hover { transform: translateY(-3px); } .game-card-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #d8d2c4; border-bottom: 1px solid rgba(23,28,34,0.17); } .game-card-cover { width: 100%; height: 100%; object-fit: cover; }"
+      "description": "2px-corner paper-card with 1px charcoal hairline, uncropped 16:9 original illustrated cover, floating status badge, italic serif title paired with right-aligned plate index (01–05), two-line tagline, hairline genre tags, and circular arrow badge; links to /game/[slug].",
+      "html": "<article class=\"game-card\" data-slug=\"social_empires\" data-status=\"playable\"><a class=\"game-card-link\" href=\"/game/social_empires\"><div class=\"game-card-media\"><img class=\"game-card-cover\" src=\"/games/social_empires/cover.svg\" alt=\"Original illustration of a sunny medieval village and castle on green hills\" /><span class=\"status-badge status-badge--playable\"><span class=\"status-dot\"></span>Playable now</span></div><div class=\"game-card-body\"><div class=\"game-card-title-row\"><h3 class=\"game-card-title\">Social Empires</h3><span class=\"plate-index\" aria-hidden=\"true\">01</span></div><p class=\"game-card-tagline\">Build a kingdom, raise an army, and rule a cartoon medieval world.</p><div class=\"game-card-foot\"><ul class=\"game-card-tags\"><li class=\"tag\">Strategy</li><li class=\"tag\">Social</li><li class=\"tag\">Fantasy</li></ul><span class=\"arrow-circle arrow-circle--sm\" aria-hidden=\"true\">↗</span></div></div></a></article>",
+      "css": ".game-card-link { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid rgba(20, 20, 19, 0.22); border-radius: 2px; background: #f8f6f0; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.72) inset, 0 12px 28px -22px rgba(20, 20, 19, 0.38); transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms cubic-bezier(0.22, 1, 0.36, 1); } .game-card-link:hover { transform: translateY(-3px); border-color: #141413; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 22px 42px -24px rgba(20, 20, 19, 0.45); } .game-card-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #ece8df; border-bottom: 1px solid rgba(20, 20, 19, 0.22); } .game-card-title { font-family: var(--font-display), Georgia, serif; font-style: italic; font-weight: 500; font-size: 1.52rem; } .status-badge--playable { background: #1e1e1d; color: #f5f3ed; border-color: rgba(20, 20, 19, 0.9); } .status-badge--in_preservation { background: rgba(244, 242, 236, 0.94); color: #474641; border-color: rgba(20, 20, 19, 0.24); }"
+    },
+    {
+      "name": "Compact Home Hero",
+      "kind": "hero",
+      "refersTo": "home-hero",
+      "description": "Compact two-column editorial hero over one faint non-interactive compass arc: kicker, reduced Bodoni Moda italic H1, lead, arched Play as Guest / Sign in with Google actions, dot-separated platform facts, and indexed Featured Game card. At 1440px the H1 is 60px and the hero measures 457px tall; catalog section 01 reads The collection at a 34px max heading.",
+      "html": "<section class=\"home-hero\" id=\"start\" aria-labelledby=\"home-title\"><div class=\"container hero-grid\"><div class=\"hero-copy\"><p class=\"hero-kicker\">Flash-era worlds, back in the browser</p><h1 id=\"home-title\" class=\"hero-title\">2010s Arcade</h1><p class=\"hero-lead\">Classic 2010s Flash games, preserved and playable in your browser — no plugins, no downloads.</p><div class=\"hero-actions\"><button class=\"btn btn--primary btn--lg\" type=\"button\">Play as Guest</button><button class=\"btn btn--paper btn--lg btn--google\" type=\"button\">Sign in with Google</button></div><ul class=\"hero-facts\" aria-label=\"Platform facts\"><li>WebAssembly Ruffle runtime</li><li>No Flash plugin required</li><li>Cloud saves with Google</li></ul></div><aside class=\"hero-feature\" aria-label=\"Featured playable game\"><a class=\"hero-feature-card\" href=\"/game/social_empires\"><div class=\"hero-feature-media\"><span class=\"status-badge status-badge--playable\">Playable now</span></div><div class=\"hero-feature-body\"><div><span class=\"plate-index\" aria-hidden=\"true\">01</span><p class=\"hero-feature-label\">Featured game</p><p class=\"hero-feature-title\">Social Empires</p></div><span class=\"hero-feature-link\">Open game page <span class=\"arrow-circle\">↗</span></span></div></a></aside></div></section>",
+      "css": ".home-hero { position: relative; overflow: hidden; padding: clamp(2.1rem, 3.9vw, 3.3rem) 0 clamp(2rem, 3.4vw, 2.85rem); } .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr); align-items: center; gap: clamp(2rem, 4.3vw, 3.7rem); } .hero-title { margin: 0; font-family: var(--font-display), Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(2.55rem, 4.3vw, 3.75rem); line-height: 0.94; letter-spacing: -0.03em; } .hero-lead { margin: 1.1rem 0 0; max-width: 54ch; } .section-heading-group { display: flex; align-items: baseline; gap: 0.7rem; } .section-index { font-family: var(--font-display), Georgia, serif; font-style: italic; font-size: 1rem; color: #5c5b56; } .section-title { margin: 0; font-family: var(--font-display), Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(1.7rem, 2.5vw, 2.15rem); line-height: 1.06; } @media (max-width: 940px) { .hero-grid { grid-template-columns: 1fr; gap: 2rem; } .hero-feature { max-width: 520px; } }"
     },
     {
       "name": "Inline Game Stage",
       "kind": "stage",
       "refersTo": "game-stage",
-      "description": "Dark theatre-style inline \"Now playing\" section above page content carrying the responsive 960x640 game iframe, mode badge, Guest ID, and Exit game button.",
-      "html": "<section class=\"game-stage\" aria-label=\"Now playing\"><div class=\"stage-inner\"><div class=\"stage-head\"><p class=\"stage-kicker\">Now playing</p><h2 class=\"stage-title\">Social Empires</h2><button class=\"stage-exit\" type=\"button\">Exit game</button></div><div class=\"stage-frame\"><iframe data-testid=\"game-frame\" title=\"2010s Arcade Game\" src=\"/games/social_empires/\" width=\"960\" height=\"640\" class=\"stage-iframe\"></iframe></div></div></section>",
-      "css": ".game-stage { scroll-margin-top: 72px; padding: 1.25rem 0 1.6rem; background: #121922; color: #f7f4ec; border-bottom: 1px solid #2a3746; } .stage-frame { max-width: 1000px; margin: 0 auto; padding: 8px; border: 1px solid #2e3c4d; border-radius: 10px; background: #0a0f15; } .stage-iframe { display: block; width: 100%; max-width: 960px; aspect-ratio: 960 / 640; margin: 0 auto; border: 0; border-radius: 5px; background: #0b1017; }"
+      "description": "The portal's only dark region: #161615 inline Now playing stage above page content carrying the 960x640 game iframe, mode badge, mono Guest ID, and Exit game control.",
+      "html": "<section class=\"game-stage\" aria-label=\"Now playing\"><div class=\"stage-inner\"><div class=\"stage-head\"><div class=\"stage-heading\"><p class=\"stage-kicker\">Now playing</p><div class=\"stage-title-row\"><h2 class=\"stage-title\">Social Empires</h2><span class=\"stage-mode stage-mode--guest\">Guest session — not saved</span><span class=\"stage-guest-id\">Guest ID: guest_…</span></div></div><button class=\"stage-exit\" type=\"button\">Exit game</button></div><div class=\"stage-frame\"><iframe data-testid=\"game-frame\" title=\"2010s Arcade Game\" src=\"/games/social_empires/\" width=\"960\" height=\"640\" class=\"stage-iframe\"></iframe></div></div></section>",
+      "css": ".game-stage { scroll-margin-top: calc(68px + 8px); padding: 1.35rem 0 1.8rem; background: #161615; color: #f5f3ed; border-bottom: 1px solid #141413; box-shadow: 0 22px 42px -26px rgba(20, 20, 19, 0.7); } .stage-title { font-family: var(--font-display), Georgia, serif; font-style: italic; font-weight: 400; font-size: 1.9rem; color: #f5f3ed; } .stage-frame { max-width: 1000px; margin: 0 auto; padding: 8px; border: 1px solid #3a3935; border-radius: 2px; background: #0d0d0c; box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.72); } .stage-iframe { display: block; width: 100%; max-width: 960px; height: auto; aspect-ratio: 960 / 640; margin: 0 auto; border: 0; background: #0d0d0c; } .stage-guest-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.72rem; color: #b7b5ae; }"
     },
     {
-      "name": "Site Footer",
+      "name": "Archival Paper Footer",
       "kind": "footer",
       "refersTo": "footer",
-      "description": "Conventional multi-column dark slate footer with brand blurb, Platform links, Games list with statuses, count, and illustration/legal disclosure. No curved ribbon or icon-only links.",
-      "html": "<footer class=\"site-footer\"><div class=\"footer-inner\"><div class=\"footer-top\"><div class=\"footer-brand\">2010s Arcade</div><nav class=\"footer-col\" aria-label=\"Platform\"><p class=\"footer-heading\">Platform</p><a class=\"footer-link\" href=\"/\">Home</a><a class=\"footer-link\" href=\"/games\">All games</a></nav><nav class=\"footer-col\" aria-label=\"Games\"><p class=\"footer-heading\">Games</p><a class=\"footer-link footer-game-link\" href=\"/game/social_empires\"><span>Social Empires</span><span class=\"footer-game-status footer-game-status--playable\">Playable now</span></a></nav></div><div class=\"footer-bottom\"><p class=\"footer-count\">1 playable now ? 4 in preservation</p></div></div></footer>",
-      "css": ".site-footer { margin-top: auto; background: #141a22; color: #f7f4ec; border-top: 1px solid #263241; } .footer-inner { width: min(1320px, 100%); margin: 0 auto; padding: 2.4rem clamp(1rem, 3vw, 2rem) 1.5rem; } .footer-top { display: grid; grid-template-columns: 1.25fr 0.65fr 1.1fr; gap: clamp(1.5rem, 4vw, 3.5rem); padding-bottom: 1.8rem; border-bottom: 1px solid rgba(255,255,255,0.1); }"
+      "description": "Cotton-paper (#eeebe3) 3-column footer under a 1px hairline top border with italic serif brand and links, tracked uppercase headings, game links with truthful status labels, catalog count, and illustration/legal disclosure. No curved ribbon or icon-only navigation.",
+      "html": "<footer class=\"site-footer\"><div class=\"footer-inner\"><div class=\"footer-top\"><div class=\"footer-brand\"><a class=\"footer-brand-link\" href=\"/\"><span class=\"brand-mark\" aria-hidden=\"true\">10s</span><span class=\"footer-brand-name\">2010s Arcade</span></a><p class=\"footer-blurb\">A public preservation portal for classic 2010s Flash games, running in the browser on WebAssembly Ruffle with same-origin cloud saves.</p></div><nav class=\"footer-col\" aria-label=\"Platform\"><p class=\"footer-heading\">Platform</p><a class=\"footer-link\" href=\"/\">Home</a><a class=\"footer-link\" href=\"/games\">All games</a></nav><nav class=\"footer-col footer-col--games\" aria-label=\"Games\"><p class=\"footer-heading\">Games</p><a class=\"footer-link footer-game-link\" href=\"/game/social_empires\"><span>Social Empires</span><span class=\"footer-game-status footer-game-status--playable\">Playable now</span></a></nav></div><div class=\"footer-bottom\"><p class=\"footer-count\">1 playable now · 4 in preservation</p><p class=\"footer-legal\">Archive covers are original illustrations, not in-game screenshots.</p></div></div></footer>",
+      "css": ".site-footer { position: relative; z-index: 5; margin-top: auto; background: #eeebe3; color: #141413; border-top: 1px solid rgba(20, 20, 19, 0.36); } .footer-inner { width: min(1320px, 100%); margin: 0 auto; padding: 2.8rem clamp(1.1rem, 3.2vw, 2.4rem) 1.8rem; } .footer-top { display: grid; grid-template-columns: 1.25fr 0.65fr 1.1fr; gap: clamp(1.8rem, 4vw, 3.8rem); padding-bottom: 2rem; border-bottom: 1px solid rgba(20, 20, 19, 0.22); } .footer-heading { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: #5c5b56; } .footer-link { font-family: var(--font-display), Georgia, serif; font-style: italic; font-size: 1.04rem; color: #141413; } @media (max-width: 940px) { .footer-top { grid-template-columns: 1fr 1fr; } } @media (max-width: 520px) { .footer-top { grid-template-columns: 1fr; } }"
     }
   ],
   "narrative": {
-    "northStar": "Cream Paper Shelf, Dark Slate Chrome",
-    "overview": "2010s Arcade is a game storefront wrapped around the existing cream paper background, which is kept unchanged per the user directive. A sticky dark slate header, persistent Guest caution strip, flat illuminated catalog cards with original illustrated covers, and a conventional dark footer frame the content. All curved-crease shell canvases, crease diagrams, arched cards, and the curved footer ribbon were removed.",
+    "northStar": "Cotton Paper Editorial Catalogue",
+    "overview": "2010s Arcade is a classic Flash game preservation storefront dressed in a monochrome cotton-paper and charcoal-ink editorial system adapted from paper-folds-pleats-deployable-curved-crease-shell as visual grammar only. Every route shares a warm radial paper ground (#fbfaf6 to #f4f2ec to #e8e4da) with faint fiber grain, 1px charcoal hairlines, Bodoni Moda italic display/serif type paired with IBM Plex Sans body and tracked uppercase micro-labels. The home hero is deliberately compact (H1 clamp(2.55rem, 4.3vw, 3.75rem), 60px at 1440px; hero 457px tall) and section 01 reads The collection at clamp(1.7rem, 2.5vw, 2.15rem). Dark charcoal is confined to the inline Ruffle game stage plus primary buttons and playable status badges. No folding-disc canvas, Bend controls, crease diagrams, or curved ribbons exist.",
     "keyCharacteristics": [
-      "Existing cream radial paper ground (#fbfaf6 / #f2efe6 / #eae6dc) with subtle multiplicative fiber grain, preserved unchanged.",
-      "Dark slate header and footer chrome (#141a22) with warm amber primary actions (#ffb224).",
-      "Barlow Condensed display/headings paired with IBM Plex Sans body, navigation, and UI labels.",
-      "Real top navigation bar (Home, Games, Titles disclosure) plus mobile menu sheet; conventional text-link footer.",
-      "Dedicated game module pages at /game/[slug] with honest Playable now / In preservation status and original 16:9 SVG cover illustrations."
+      "Warm cotton-paper radial ground (#fbfaf6 to #f4f2ec to #e8e4da) with subtle multiplicative fiber grain and #f4f2ec theme color.",
+      "Bodoni Moda italic display, titles, card names, footer links, and arched-button labels paired with IBM Plex Sans body, controls, and tracked uppercase labels.",
+      "Sticky 68px cotton-paper header with monochrome 10s monogram, HOME / GAMES / TITLES disclosure, and hairline Sign in pill with circular arrow badge; real 3-column paper footer with purely textual links.",
+      "Compact editorial hero with arched-top charcoal primary button, hairline paper secondary button, dot-separated platform facts, and indexed Featured Game card over one faint non-interactive compass arc.",
+      "2px-corner game cards with 1px charcoal hairlines, uncropped 16:9 original illustrations, truthful status pills, plate indexes 01–05, and circular arrow badges.",
+      "Dark charcoal (#161615) inline Ruffle game stage with mono Guest ID is the only dark region on the page."
     ],
     "rules": [
       {
-        "name": "The Keep-the-Background Rule",
+        "name": "The Cotton-Paper Ground Rule",
         "section": "colors",
-        "body": "Never change the cream radial background on .site-shell or the #f2efe6 html/body fallback. Dark slate is restricted to header, footer, panels, and the inline game stage."
+        "body": "Keep the light cotton-paper canvas (#f4f2ec fallback; #fbfaf6 to #e8e4da radial ground with grain). Reserve dark charcoal for the inline game stage, arched primary buttons, playable badges, and active chips; never switch the page to a dark theme."
       },
       {
         "name": "The Honest Status Rule",
@@ -396,26 +504,38 @@
         "body": "Only verified playable titles (currently Social Empires) show Playable now, play buttons, and launch iframes. All other catalog titles show In preservation and Not yet playable."
       },
       {
-        "name": "The No-Curved-Decoration Rule",
+        "name": "The Compact Editorial Scale Rule",
+        "section": "typography",
+        "body": "Keep the home hero title at clamp(2.55rem, 4.3vw, 3.75rem) and section titles at clamp(1.7rem, 2.5vw, 2.15rem); the home catalog heading is The collection. Do not inflate them back to monumental sizes that consume the first viewport."
+      },
+      {
+        "name": "The No-Folding-Decoration Rule",
         "section": "layout",
-        "body": "Never reintroduce the curved-crease shell canvas, crease diagrams, arched cards, sweeping compass arcs, or the curved bottom navigation ribbon."
+        "body": "Never reintroduce a folding-disc canvas, Bend slider, Flat/Curving/Stable/Buckled/Reversed toggles, Invert/Lock/Compare buttons, Plan & Section diagrams, curvature readouts, curved bottom dock, or banned legacy classes (.curved-footer, .curved-nav-ribbon, .curved-nav-svg, .shell-canvas-wrap, .shell-figure, .plate-rail, .hero-arc-layer, .plates-band)."
+      },
+      {
+        "name": "The Route & Auth Contract Rule",
+        "section": "security",
+        "body": "Keep module pages at /game/[slug] (never /games/[slug], since Caddy reserves /games/<slug>/* for game containers), preserve /games/social_empires/ launch wiring, the single role=status Guest caution copy, and all frozen Playwright selectors."
       }
     ],
     "dos": [
       "Do keep data-testid=\"guest-caution-banner\", the single role=\"status\", unique Sign in with Google and Play as Guest buttons, and iframe[data-testid=\"game-frame\"] intact.",
       "Do route game module pages through /game/[slug], never /games/[slug], because Caddy reserves /games/<slug>/* for game containers.",
-      "Do keep labels truthful and contrast at WCAG AA on both cream paper and dark slate chrome."
+      "Do keep labels truthful and contrast at WCAG AA on both cotton paper and the dark stage (muted ink #5c5b56 >= 5.36:1 on the paper falloff, 6.08:1 on #f4f2ec).",
+      "Do retain the compact hero and section type scale, reduced padding, and 1.16fr/0.84fr desktop hero split so the first viewport stays dense."
     ],
     "donts": [
-      "Don't change the cream background to a dark theme or remove the paper radial ground.",
-      "Don't add curved shell controls, crease diagrams, curved footer ribbons, circular icon-only navigation, or Didone italic serif typography.",
-      "Don't mark unverified/queued titles as playable or fabricate gameplay screenshots.",
-      "Don't mention deferred Facebook OAuth anywhere on the portal surface."
+      "Don't change the cotton-paper ground to a dark theme or remove the radial paper sheet and grain.",
+      "Don't add folding-disc canvas widgets, Bend/creasing controls, crease diagrams, curved footer ribbons, circular icon-only navigation, or banned legacy classes.",
+      "Don't use monumental home hero or section headings; keep The collection copy instead of Browse the catalog.",
+      "Don't mark unverified or queued titles as playable, invent screenshots, or fabricate gameplay evidence.",
+      "Don't mention deferred Facebook OAuth anywhere on the portal surface, expose raw user_id/JWT state, or write Guest sessions to disk or PostgreSQL."
     ]
   },
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "a8fa6ac319b2af20a4580b5d29b13c7cd0fb09837c81ed2304fa02758c87b93d"
+    "digest": "5488f9acaf8d79c9bccf7fd5335fc61eea6b27b161246adaf9eef23b3ace8afd"
   }
 }
