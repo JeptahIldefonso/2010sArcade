@@ -1,23 +1,87 @@
 # Same-origin reverse proxy for 2010s Arcade
 # Routes / -> Next.js portal and /games/<slug>/* -> game containers
 # Preserves HttpOnly; SameSite=Lax; Secure cookies on a single origin.
+#
+# APP_DOMAIN controls TLS mode:
+# - Default `:80` serves plain HTTP for local Docker testing.
+# - Set `APP_DOMAIN=localhost` for Caddy internal self-signed HTTPS.
+# - Set `APP_DOMAIN=arcade.example.com` for automatic Let's Encrypt HTTPS.
 
-localhost {
-    encode gzip zstd
+{$APP_DOMAIN::80} {
+	encode gzip zstd
 
-    # Game container route (placeholder upstream in Slice 1B; swapped to social_empires in Slice 1C)
-    handle_path /games/social_empires/* {
-        reverse_proxy {$SOCIAL_EMPIRES_UPSTREAM:social-empires:5055} {
-            header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-Host {host}
-        }
-    }
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+	}
 
-    # Portal (Next.js App Router)
-    handle {
-        reverse_proxy {$PORTAL_UPSTREAM:portal:3000} {
-            header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-Host {host}
-        }
-    }
+	# Ensure relative asset URLs inside ruffle.html resolve under /games/social_empires/
+	redir /games/social_empires /games/social_empires/ 308
+
+	# Game container route (strips /games/social_empires prefix; preserves headers & cookies)
+	handle_path /games/social_empires/* {
+		reverse_proxy {$SOCIAL_EMPIRES_UPSTREAM:social-empires:5055} {
+			header_up Host {host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Forwarded-Host {host}
+		}
+	}
+
+	# Ensure relative asset URLs inside ruffle.html resolve under /games/social_wars/
+	redir /games/social_wars /games/social_wars/ 308
+
+	# Game container route (strips /games/social_wars prefix; preserves headers & cookies)
+	handle_path /games/social_wars/* {
+		reverse_proxy {$SOCIAL_WARS_UPSTREAM:social-wars:5056} {
+			header_up Host {host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Forwarded-Host {host}
+		}
+	}
+
+	# Ensure relative asset URLs inside ruffle.html resolve under /games/empires_and_allies/
+	redir /games/empires_and_allies /games/empires_and_allies/ 308
+
+	# Game container route (strips /games/empires_and_allies prefix; preserves headers & cookies)
+	handle_path /games/empires_and_allies/* {
+		reverse_proxy {$EMPIRES_AND_ALLIES_UPSTREAM:empires-and-allies:5058} {
+			header_up Host {host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Forwarded-Host {host}
+		}
+	}
+
+	# Ensure relative asset URLs inside ruffle.html resolve under /games/farmville_1/
+	redir /games/farmville_1 /games/farmville_1/ 308
+
+	# Game container route (strips /games/farmville_1 prefix; preserves headers & cookies)
+	handle_path /games/farmville_1/* {
+		reverse_proxy {$FARMVILLE_1_UPSTREAM:farmville-1:5057} {
+			header_up Host {host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Forwarded-Host {host}
+		}
+	}
+
+	# Ensure relative asset URLs resolve under /games/cityville/
+	redir /games/cityville /games/cityville/ 308
+
+	# Game container route (strips /games/cityville prefix; preserves headers & cookies)
+	handle_path /games/cityville/* {
+		reverse_proxy {$CITYVILLE_UPSTREAM:cityville:5059} {
+			header_up Host {host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Forwarded-Host {host}
+		}
+	}
+
+	# Portal (Next.js App Router standalone server)
+	handle {
+		reverse_proxy {$PORTAL_UPSTREAM:portal:3000} {
+			header_up Host {host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Forwarded-Host {host}
+		}
+	}
 }

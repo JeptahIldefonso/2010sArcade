@@ -1,0 +1,267 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-:80}
+      PORTAL_UPSTREAM: portal:3000
+      SOCIAL_EMPIRES_UPSTREAM: social-empires:5055
+      SOCIAL_WARS_UPSTREAM: social-wars:5056
+      EMPIRES_AND_ALLIES_UPSTREAM: empires-and-allies:5058
+      FARMVILLE_1_UPSTREAM: farmville-1:5057
+      CITYVILLE_UPSTREAM: cityville:5059
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://127.0.0.1:2019/config/",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    depends_on:
+      portal:
+        condition: service_healthy
+      social-empires:
+        condition: service_healthy
+      social-wars:
+        condition: service_healthy
+      empires-and-allies:
+        condition: service_healthy
+      farmville-1:
+        condition: service_healthy
+      cityville:
+        condition: service_healthy
+
+  portal:
+    build:
+      context: ./portal
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-https://YOUR_PROJECT_REF.supabase.co}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-YOUR_SUPABASE_ANON_KEY}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-https://YOUR_PROJECT_REF.supabase.co}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-YOUR_SUPABASE_ANON_KEY}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-REPLACE_WITH_64_HEX_CHARS}
+    expose:
+      - "3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+  social-empires:
+    build:
+      context: .
+      dockerfile: games/social_empires/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "5055"
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-REPLACE_WITH_64_HEX_CHARS}
+      DATABASE_URL: ${DATABASE_URL:-}
+      STATIC_ASSETS_BASE_URL: ${STATIC_ASSETS_BASE_URL:-}
+      RUFFLE_JS_URL: ${RUFFLE_JS_URL:-https://unpkg.com/@ruffle-rs/ruffle/ruffle.js}
+      GAME_VERSION: ${GAME_VERSION:-SocialEmpires0926bsec.swf}
+      SAVE_FLUSH_INTERVAL_SECONDS: ${SAVE_FLUSH_INTERVAL_SECONDS:-30}
+      GUEST_SESSION_TTL_SECONDS: ${GUEST_SESSION_TTL_SECONDS:-1800}
+      SAVE_CACHE_MAX_USERS: ${SAVE_CACHE_MAX_USERS:-256}
+    expose:
+      - "5055"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5055/healthz', timeout=5).read()",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+  social-wars:
+    build:
+      context: .
+      dockerfile: games/social_wars/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "5056"
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-REPLACE_WITH_64_HEX_CHARS}
+      DATABASE_URL: ${DATABASE_URL:-}
+      STATIC_ASSETS_BASE_URL: ${STATIC_ASSETS_BASE_URL:-}
+      RUFFLE_JS_URL: ${RUFFLE_JS_URL:-https://unpkg.com/@ruffle-rs/ruffle/ruffle.js}
+      GAME_VERSION: ${SOCIAL_WARS_GAME_VERSION:-Basesec_1.5.4.swf}
+      SAVE_FLUSH_INTERVAL_SECONDS: ${SAVE_FLUSH_INTERVAL_SECONDS:-30}
+      GUEST_SESSION_TTL_SECONDS: ${GUEST_SESSION_TTL_SECONDS:-1800}
+      SAVE_CACHE_MAX_USERS: ${SAVE_CACHE_MAX_USERS:-256}
+    expose:
+      - "5056"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5056/healthz', timeout=5).read()",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+  empires-and-allies:
+    build:
+      context: .
+      dockerfile: games/empires_and_allies/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "5058"
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-REPLACE_WITH_64_HEX_CHARS}
+      DATABASE_URL: ${DATABASE_URL:-}
+      STATIC_ASSETS_BASE_URL: ${STATIC_ASSETS_BASE_URL:-}
+      RUFFLE_JS_URL: ${RUFFLE_JS_URL:-https://unpkg.com/@ruffle-rs/ruffle/ruffle.js}
+      GAME_SWF_FILE: ${EA_GAME_SWF_FILE:-ZGame.109338_ruffle.swf}
+      SAVE_FLUSH_INTERVAL_SECONDS: ${SAVE_FLUSH_INTERVAL_SECONDS:-30}
+      GUEST_SESSION_TTL_SECONDS: ${GUEST_SESSION_TTL_SECONDS:-1800}
+      SAVE_CACHE_MAX_USERS: ${SAVE_CACHE_MAX_USERS:-256}
+    expose:
+      - "5058"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5058/healthz', timeout=5).read()",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+  farmville-1:
+    build:
+      context: .
+      dockerfile: games/farmville_1/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "5057"
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-REPLACE_WITH_64_HEX_CHARS}
+      DATABASE_URL: ${DATABASE_URL:-}
+      STATIC_ASSETS_BASE_URL: ${STATIC_ASSETS_BASE_URL:-}
+      RUFFLE_JS_URL: ${RUFFLE_JS_URL:-https://unpkg.com/@ruffle-rs/ruffle/ruffle.js}
+      SAVE_FLUSH_INTERVAL_SECONDS: ${SAVE_FLUSH_INTERVAL_SECONDS:-30}
+      GUEST_SESSION_TTL_SECONDS: ${GUEST_SESSION_TTL_SECONDS:-1800}
+      SAVE_CACHE_MAX_USERS: ${SAVE_CACHE_MAX_USERS:-256}
+    expose:
+      - "5057"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5057/healthz', timeout=5).read()",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+  cityville:
+    build:
+      context: .
+      dockerfile: games/cityville/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "5059"
+      ASPNETCORE_URLS: "http://0.0.0.0:5059"
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-REPLACE_WITH_64_HEX_CHARS}
+      DATABASE_URL: ${DATABASE_URL:-}
+      STATIC_ASSETS_BASE_URL: ${STATIC_ASSETS_BASE_URL:-}
+      RUFFLE_JS_URL: ${RUFFLE_JS_URL:-https://unpkg.com/@ruffle-rs/ruffle/ruffle.js}
+      GUEST_SESSION_TTL_SECONDS: ${GUEST_SESSION_TTL_SECONDS:-1800}
+    expose:
+      - "5059"
+    healthcheck:
+      test: ["CMD", "dotnet", "/app/CityVille.Arcade.Host.dll", "--healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+volumes:
+  caddy_data:
+  caddy_config:
