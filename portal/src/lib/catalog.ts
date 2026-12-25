@@ -53,17 +53,17 @@ export const GAME_CATALOG: readonly GameEntry[] = [
   {
     slug: "empires_and_allies",
     title: "Empires & Allies",
-    status: "in_preservation",
-    statusLabel: "In preservation",
+    status: "playable",
+    statusLabel: "Playable now",
     genres: ["Strategy", "Modern military"],
     tagline: "Command modern armies across land, sea, and air.",
     description:
-      "A modern-military strategy title in the preservation queue. Its PyAMF / AMF3 backend has been verified with the Ruffle AMF normalization shim; PostgreSQL migration and container packaging remain.",
+      "A modern-military strategy game from the Flash era. Build your island base and command forces on WebAssembly Ruffle with a preserved PyAMF / AMF0-AMF3 backend, Ruffle AMF normalization shim, optional Cloudflare R2 assets, and Google cloud saves.",
     runtime: "WebAssembly Ruffle with AMF normalization shim",
     backend: "PyAMF / AMF3 game server",
-    saveModes: "Cloud saves planned",
+    saveModes: "Google cloud saves + ephemeral Guest sessions",
     statusDetail:
-      "Launch spike verified. PostgreSQL migration and container packaging are still pending.",
+      "Playable now through the same-origin game runtime. Note: R2 static assets (SWF/XML/sprites) and the upstream 9-slice Ruffle build (ruffle-rs/ruffle#23681) must be uploaded before live browser playback.",
     cover: "/games/empires_and_allies/cover.svg",
     coverAlt: "Original illustration of a coastal military scene with a destroyer and jets at dawn.",
   },

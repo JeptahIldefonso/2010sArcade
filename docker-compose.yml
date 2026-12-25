@@ -8,6 +8,7 @@ services:
       PORTAL_UPSTREAM: portal:3000
       SOCIAL_EMPIRES_UPSTREAM: social-empires:5055
       SOCIAL_WARS_UPSTREAM: social-wars:5056
+      EMPIRES_AND_ALLIES_UPSTREAM: empires-and-allies:5058
     volumes:
       - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -16,6 +17,7 @@ services:
       - portal
       - social-empires
       - social-wars
+      - empires-and-allies
 
   portal:
     image: node:22-alpine
@@ -65,6 +67,24 @@ services:
       GUEST_SESSION_TTL_SECONDS: "1800"
     expose:
       - "5056"
+
+  empires-and-allies:
+    build:
+      context: .
+      dockerfile: games/empires_and_allies/Dockerfile
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "5058"
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-replace-with-64-hex-chars}
+      DATABASE_URL: ${DATABASE_URL:-}
+      STATIC_ASSETS_BASE_URL: ${STATIC_ASSETS_BASE_URL:-}
+      SAVE_FLUSH_INTERVAL_SECONDS: "30"
+      GUEST_SESSION_TTL_SECONDS: "1800"
+    expose:
+      - "5058"
 
 volumes:
   caddy_data:

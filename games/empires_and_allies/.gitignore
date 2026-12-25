@@ -1,0 +1,21 @@
+# Large / redistributed runtime assets & upstream artifacts (offloaded to Cloudflare R2)
+assets/
+mods/
+cache/
+redist/
+instance/
+backup-save-db/
+save.db
+*.db
+*.sqlite
+*.sqlite3
+*.log
+log.txt
+gamesettings-converted.json
+questsettings-converted.json
+templates/img/
+templates/js/
+templates/css/
+__pycache__/
+*.pyc
+.pytest_cache/

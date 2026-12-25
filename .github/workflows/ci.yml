@@ -94,12 +94,13 @@ jobs:
           cache-dependency-path: |
             packages/cloud-save-py/pyproject.toml
             games/social_empires/requirements.txt
+            games/empires_and_allies/requirements.txt
 
       - name: Install Python dependencies into repo venv
         run: |
           python -m venv packages/cloud-save-py/.venv
           packages/cloud-save-py/.venv/bin/python -m pip install --upgrade pip
-          packages/cloud-save-py/.venv/bin/python -m pip install -e "./packages/cloud-save-py[dev]" -r games/social_empires/requirements.txt
+          packages/cloud-save-py/.venv/bin/python -m pip install -e "./packages/cloud-save-py[dev]" -r games/social_empires/requirements.txt -r games/empires_and_allies/requirements.txt
 
       - name: Install portal dependencies
         working-directory: portal
@@ -116,3 +117,6 @@ jobs:
       - name: Run Playwright tests
         working-directory: portal
         run: npx playwright test
+
+      - name: Run Empires & Allies backend tests
+        run: packages/cloud-save-py/.venv/bin/pytest games/empires_and_allies/tests/test_slice3c.py

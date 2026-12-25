@@ -72,9 +72,9 @@ test.describe("2010s Arcade — platform shell and game pages", () => {
 
     await page.getByRole("button", { name: "Playable now" }).click();
     await expect(page.locator(".game-card")).toHaveCount(3);
-    await expect(page.locator(".game-card").nth(0)).toContainText("Social Empires");
-    await expect(page.locator(".game-card").nth(1)).toContainText("Social Wars");
-    await expect(page.locator(".game-card").nth(2)).toContainText("Empires & Allies");
+    await expect(page.locator(".game-card").nth(0)).toContainText("Empires & Allies");
+    await expect(page.locator(".game-card").nth(1)).toContainText("Social Empires");
+    await expect(page.locator(".game-card").nth(2)).toContainText("Social Wars");
 
     await page.getByRole("button", { name: "All", exact: true }).click();
     await page.getByLabel("Search games").fill("farm");

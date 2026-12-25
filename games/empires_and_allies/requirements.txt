@@ -1,0 +1,3 @@
+flask
+py3amf==0.8.10
+jsonpatch

@@ -108,6 +108,7 @@ class CloudSaveStore:
                     (str(uid), game_slug),
                 )
                 row = cur.fetchone()
+            self._conn.commit()
         if row is None:
             return None
         lease_raw = row[1]
@@ -158,7 +159,7 @@ class CloudSaveStore:
     ) -> SaveRecord:
         uid = _require_user_uuid(user_id)
         timestamp = _utc_now(now)
-        payload = json.dumps(save_data)
+        payload = json.dumps(save_data, allow_nan=False)
         with self._conn_lock:
             with self._conn.cursor() as cur:
                 cur.execute(
@@ -225,7 +226,7 @@ class CloudSaveStore:
                     INSERT INTO public.game_save_backups (user_id, game_slug, save_data, created_at)
                     VALUES (%s, %s, %s::jsonb, %s)
                     """,
-                    (str(uid), game_slug, json.dumps(save_data), timestamp),
+                    (str(uid), game_slug, json.dumps(save_data, allow_nan=False), timestamp),
                 )
             self._conn.commit()
         return True

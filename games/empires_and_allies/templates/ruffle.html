@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <title id="pageTitle">Empires &amp; Allies</title>
+    <link rel="shortcut icon" href="img/icon.png"/>
+    <link rel="icon" type="image/png" href="img/icon.png"/>
+    <script src="{{ RUFFLE_JS_URL }}"></script>
+    <script>
+        function getUserInfo() {
+            return {
+                zid: {{ zid | int }},
+                uid: {{ zid | int }},
+                first_name: {{ worldname | tojson }},
+                name: {{ worldname | tojson }},
+                sex: "F",
+                pic_square: {{ picture | tojson }}
+            };
+        }
+        function getFriendData() {
+            return {{ allies | default([]) | tojson }};
+        }
+        function getAppFriendIds() {
+            return {{ app_friends | default([]) | tojson }};
+        }
+        function onGameLoaded() {
+            return;
+        }
+    </script>
+</head>
+<body style="font-family: 'IBM Plex Sans', sans-serif; margin: 0; background: #161615; color: #f5f3ed;">
+    <center>
+        {% if IS_GUEST %}
+        <div id="guest-caution-banner" role="status" aria-live="polite" style="width: 960px; margin-top: 12px; padding: 8px 12px; background: #fff3cd; border: 1px solid #d39e00; color: #533f03; font-size: 10pt;">
+            Playing as Guest — progress will not be saved. Sign in with Google to save your progress to the cloud.
+        </div>
+        {% endif %}
+        <div id="header" style="width: 960px; margin: 10px 0;">
+            {% if IS_GUEST %}
+            <span>Playing as <b>Guest</b> lvl {{ save_info.level }}</span>
+            {% else %}
+            <span>Playing as <b>{{ save_info.worldName }}</b> lvl {{ save_info.level }}</span>
+            {% endif %}
+        </div>
+        <!-- Upstream Ruffle notes: 9-slice scaling PR ruffle-rs/ruffle#23681 & AMF bugs #24697/#22965 -->
+        <div id="ruffle" style="width: 960px; height: 640px;"></div>
+        <script>
+            window.RufflePlayer = window.RufflePlayer || {};
+            // Rewrites AMF0 ECMA arrays -> strict arrays on requests and expands AMF0 0x07 references on responses.
+            function rteFixAmf0(u8, expandRefs, stats) {
+                var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), p = 0, out = [], table = [];
+                stats = stats || {}; stats.arrays = 0; stats.refs = 0;
+                function need(n) { if (p + n > u8.length) throw "eof"; }
+                function copy(n) { need(n); for (var i = 0; i < n; i++) out.push(u8[p + i]); p += n; }
+                function r16() { need(2); var v = dv.getUint16(p); p += 2; return v; }
+                function r32() { need(4); var v = dv.getUint32(p); p += 4; return v; }
+                function w16(n) { out.push((n >> 8) & 255, n & 255); }
+                function w32(n) { out.push((n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255); }
+                function endMarker() { if (u8[p] === 0 && u8[p + 1] === 0 && u8[p + 2] === 9) { p += 3; return true; } return false; }
+                function props() { for (;;) { if (endMarker()) { out.push(0, 0, 9); return; } var kl = r16(); w16(kl); copy(kl); val(); } }
+                function val() {
+                    need(1); var m = u8[p++], n, idx, i;
+                    switch (m) {
+                        case 0x00: out.push(m); copy(8); return;
+                        case 0x01: out.push(m); copy(1); return;
+                        case 0x02: n = r16(); out.push(m); w16(n); copy(n); return;
+                        case 0x0C: n = r32(); out.push(m); w32(n); copy(n); return;
+                        case 0x05: case 0x06: case 0x0D: out.push(m); return;
+                        case 0x0B: out.push(m); copy(10); return;
+                        case 0x07: {
+                            idx = r16();
+                            if (!expandRefs) { out.push(m); w16(idx); return; }
+                            var r = table[idx]; if (!r || r[1] < 0) throw "unresolvable ref " + idx;
+                            for (i = r[0]; i < r[1]; i++) out.push(out[i]); stats.refs++; return;
+                        }
+                        case 0x03: case 0x10: case 0x0A: {
+                            idx = table.length; table.push([out.length, -1]); out.push(m);
+                            if (m === 0x10) { n = r16(); w16(n); copy(n); }
+                            if (m === 0x0A) { n = r32(); w32(n); for (i = 0; i < n; i++) val(); } else props();
+                            table[idx][1] = out.length; return;
+                        }
+                        case 0x08: {
+                            idx = table.length; var start = out.length; table.push([start, -1]);
+                            var count = r32(), pairs = [], dense = true; out.push(m); w32(count);
+                            while (!endMarker()) {
+                                var kl = r16(), k = String.fromCharCode.apply(null, u8.subarray(p, p + kl)); w16(kl); copy(kl);
+                                var vs = out.length, firstEntry = table.length; val(); pairs.push([vs, out.length, firstEntry, table.length]);
+                                if (k !== String(pairs.length - 1)) dense = false;
+                            }
+                            out.push(0, 0, 9);
+                            if (dense && pairs.length === count) {
+                                out[start] = 0x0A;
+                                var w = start + 5;
+                                pairs.forEach(function (q) {
+                                    var delta = w - q[0];
+                                    for (var j = q[0]; j < q[1]; j++) out[w++] = out[j];
+                                    for (var e = q[2]; e < q[3]; e++) { table[e][0] += delta; table[e][1] += delta; }
+                                });
+                                out.length = w;
+                                stats.arrays++;
+                            }
+                            table[idx][1] = out.length; return;
+                        }
+                        default: throw "unsupported AMF0 marker 0x" + m.toString(16);
+                    }
+                }
+                function str() { var n = r16(); w16(n); copy(n); }
+                function lenVal() {
+                    r32(); var lp = out.length; w32(0); table = []; var s = out.length; val();
+                    var len = out.length - s;
+                    out[lp] = (len >>> 24) & 255; out[lp + 1] = (len >>> 16) & 255; out[lp + 2] = (len >>> 8) & 255; out[lp + 3] = len & 255;
+                }
+                try {
+                    copy(2); var hc = r16(); w16(hc);
+                    for (var h = 0; h < hc; h++) { str(); copy(1); lenVal(); }
+                    var bc = r16(); w16(bc);
+                    for (var b = 0; b < bc; b++) { str(); str(); lenVal(); }
+                    return new Uint8Array(out);
+                } catch (e) { console.warn("RTE AMF fix skipped:", e); return null; }
+            }
+            (function () {
+                var origFetch = window.fetch.bind(window);
+                function isAmf(h) { try { return /application\/x-amf/i.test(new Headers(h || {}).get("Content-Type") || ""); } catch (e) { return false; } }
+                async function fixResponse(resp) {
+                    if (!resp.ok || !isAmf(resp.headers)) return resp;
+                    var fixed = rteFixAmf0(new Uint8Array(await resp.clone().arrayBuffer()), true);
+                    if (!fixed) return resp;
+                    var headers = new Headers(resp.headers); headers.delete("Content-Length"); headers.delete("Content-Encoding");
+                    return new Response(fixed, { status: resp.status, statusText: resp.statusText, headers: headers });
+                }
+                window.fetch = async function (input, init) {
+                    var amf = false;
+                    try {
+                        if (input instanceof Request && input.method === "POST" && isAmf(input.headers) && !(init && init.body)) {
+                            amf = true;
+                            var fixed = rteFixAmf0(new Uint8Array(await input.clone().arrayBuffer()), false);
+                            if (fixed) input = new Request(input, { body: fixed });
+                        } else if (init && init.body && isAmf(init.headers)) {
+                            amf = true;
+                            var src = init.body instanceof ArrayBuffer ? new Uint8Array(init.body) : ArrayBuffer.isView(init.body) ? new Uint8Array(init.body.buffer, init.body.byteOffset, init.body.byteLength) : null;
+                            var fixed2 = src && rteFixAmf0(src, false);
+                            if (fixed2) init = Object.assign({}, init, { body: fixed2 });
+                        }
+                    } catch (e) { console.warn("RTE AMF request fix error:", e); }
+                    var resp = await origFetch(input, init);
+                    if (amf) { try { return await fixResponse(resp); } catch (e) { console.warn("RTE AMF response fix error:", e); } }
+                    return resp;
+                };
+            })();
+            (function () {
+                if (!window.RufflePlayer || typeof window.RufflePlayer.newest !== "function") return;
+                var gameBase = window.location.origin + "/games/empires_and_allies";
+                window.RufflePlayer.config = { autoplay: "on", logLevel: "warn", splashScreen: false };
+                var ruffle = (typeof window.RufflePlayer.local === "function" && window.RufflePlayer.local()) || window.RufflePlayer.newest();
+                var player = Object.assign(document.getElementById("ruffle").appendChild(ruffle.createPlayer()), {
+                    width: 960,
+                    height: 640,
+                    style: "width: 960px; height: 640px; background-color: #333399;"
+                });
+                player.load({
+                    url: gameBase + "/files/empire-s.assets.zgncdn.com/assets/109338/" + encodeURIComponent({{ GAME_SWF_FILE | tojson }}),
+                    backgroundColor: "#333399",
+                    allowScriptAccess: true,
+                    allowFullscreen: true,
+                    maxExecutionDuration: 60,
+                    parameters: [
+                        "serverTime={{ time }}",
+                        "is_staging=true",
+                        "debugMode=false",
+                        "generateSchema=1",
+                        "sn_app_url=",
+                        "stats=1",
+                        "app_url=" + gameBase + "/",
+                        "gamesettings_url=" + gameBase + "/gameSettings.xml",
+                        "game_config_url=" + gameBase + "/gameSettings.xml",
+                        "localization_url=" + gameBase + "/127.0.0.1en_US.xml",
+                        "quest_url=" + gameBase + "/127.0.0.1questSettings.xml"
+                    ].join("&")
+                });
+            })();
+        </script>
+    </center>
+</body>
+</html>

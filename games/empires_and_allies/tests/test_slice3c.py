@@ -21,7 +21,6 @@ import hashlib
 import hmac
 import json
 import math
-import os
 import sys
 import threading
 import time
@@ -227,7 +226,7 @@ def ea_env(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     sessions.configure_save_manager(manager)
     server.app.config["TESTING"] = True
     return {
-        "client": server.app.test_client(),
+        "client": server.app.test_client(use_cookies=False),
         "server": server,
         "sessions": sessions,
         "manager": manager,
