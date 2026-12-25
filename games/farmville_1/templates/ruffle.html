@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <title id="pageTitle">FarmVille 1</title>
+    <script src="{{ RUFFLE_JS_URL }}"></script>
+    <script>
+        function getUserInfo() {
+            return {
+                uid: {{ user.uid | tojson }},
+                first_name: {{ user.name | tojson }},
+                name: {{ user.name | tojson }},
+                pic_square: {{ user.profilePic | tojson }}
+            };
+        }
+        function getFriendData() {
+            return {{ friends | default([]) | tojson }};
+        }
+        function getAppFriendIds() {
+            return {{ friends | default([]) | map(attribute='uid') | list | tojson }};
+        }
+    </script>
+</head>
+<body style="font-family: 'IBM Plex Sans', sans-serif; margin: 0; background: #161615; color: #f5f3ed;">
+    <center>
+        {% if IS_GUEST %}
+        <div id="guest-caution-banner" role="status" aria-live="polite" style="width: 1018px; margin-top: 12px; padding: 8px 12px; background: #fff3cd; border: 1px solid #d39e00; color: #533f03; font-size: 10pt;">
+            Playing as Guest — progress will not be saved. Sign in with Google to save your progress to the cloud.
+        </div>
+        {% endif %}
+        <div id="header" style="width: 1018px; margin: 10px 0;">
+            {% if IS_GUEST %}
+            <span>Playing as <b>Guest</b> ({{ save_info.xp }} XP)</span>
+            {% else %}
+            <span>Playing as <b>{{ save_info.name }}</b> ({{ save_info.xp }} XP)</span>
+            {% endif %}
+        </div>
+        <div id="ruffle-container" style="width: 1018px; height: 600px;"></div>
+        <script>
+            (function () {
+                if (!window.RufflePlayer || typeof window.RufflePlayer.newest !== "function") return;
+                var gameBase = window.location.origin + "/games/farmville_1";
+                window.RufflePlayer.config = { autoplay: "on", logLevel: "warn", splashScreen: false };
+                var ruffle = (typeof window.RufflePlayer.local === "function" && window.RufflePlayer.local()) || window.RufflePlayer.newest();
+                var flashapp = Object.assign(document.getElementById("ruffle-container").appendChild(ruffle.createPlayer()), {
+                    id: "flashapp",
+                    width: 1018,
+                    height: 600,
+                    style: "width: 1018px; height: 600px; background-color: #9ee9f2;"
+                });
+                var uidStr = String({{ user.uid | tojson }});
+                flashapp.load({
+                    url: gameBase + "/embeds/Flash/v855097-855094/FV_Preloader.swf?swfLocation=" + encodeURIComponent(gameBase + "/embeds/Flash/v855097-855094/FarmGame.swf"),
+                    backgroundColor: "#9ee9f2",
+                    allowFullscreen: true,
+                    allowScriptAccess: true,
+                    autoplay: "on",
+                    parameters: [
+                        "app_url=" + encodeURIComponent(gameBase + "/"),
+                        "sn_app_url=" + encodeURIComponent(gameBase + "/sn_app_url/"),
+                        "asset_url=" + encodeURIComponent(gameBase + "/"),
+                        "additional_asset_urls=" + encodeURIComponent(gameBase + "/"),
+                        "quest_url=" + encodeURIComponent(gameBase + "/xml/gz/v855098/questSettings_0.xml.gz"),
+                        "quest_min_url=" + encodeURIComponent(gameBase + "/xml/gz/v855098/questSettings_0.xml.gz"),
+                        "xml_url=" + encodeURIComponent(gameBase + "/xml/gz/v855098/"),
+                        "master_assethash_url=" + encodeURIComponent(gameBase + "/assethash/v9/"),
+                        "masterysigns_amf_url=" + encodeURIComponent(gameBase + "/masterysigns/v1/"),
+                        "items_opt_amf=" + encodeURIComponent(gameBase + "/xml/gz/v855038/items_opt.amf"),
+                        "serverTime={{ server_time }}",
+                        "flashRevision=855098",
+                        "configRevision=855098",
+                        "phpRevision=855098",
+                        "language=en",
+                        "locale=en_US",
+                        "fblocale=en_US",
+                        "uid=" + encodeURIComponent(uidStr),
+                        "user_key=" + encodeURIComponent(uidStr),
+                        "authBypass=1",
+                        "is_staging=true",
+                        "generateSchema=1"
+                    ].join("&")
+                });
+            })();
+        </script>
+    </center>
+</body>
+</html>

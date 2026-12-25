@@ -95,12 +95,13 @@ jobs:
             packages/cloud-save-py/pyproject.toml
             games/social_empires/requirements.txt
             games/empires_and_allies/requirements.txt
+            games/farmville_1/requirements.txt
 
       - name: Install Python dependencies into repo venv
         run: |
           python -m venv packages/cloud-save-py/.venv
           packages/cloud-save-py/.venv/bin/python -m pip install --upgrade pip
-          packages/cloud-save-py/.venv/bin/python -m pip install -e "./packages/cloud-save-py[dev]" -r games/social_empires/requirements.txt -r games/empires_and_allies/requirements.txt
+          packages/cloud-save-py/.venv/bin/python -m pip install -e "./packages/cloud-save-py[dev]" -r games/social_empires/requirements.txt -r games/empires_and_allies/requirements.txt -r games/farmville_1/requirements.txt
 
       - name: Install portal dependencies
         working-directory: portal
@@ -120,3 +121,6 @@ jobs:
 
       - name: Run Empires & Allies backend tests
         run: packages/cloud-save-py/.venv/bin/pytest games/empires_and_allies/tests/test_slice3c.py
+
+      - name: Run FarmVille 1 backend tests
+        run: packages/cloud-save-py/.venv/bin/pytest games/farmville_1/tests/test_slice3d.py

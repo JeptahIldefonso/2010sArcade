@@ -1,0 +1,18 @@
+# Large / redistributed runtime assets & upstream artifacts (offloaded to Cloudflare R2)
+assets/
+assethash/
+embeds/
+patched/
+xml/
+cache/
+saves/
+tmp/
+*.log
+templates/img/
+templates/css/
+templates/login.html
+templates/play.html
+templates/crossdomain.xml
+__pycache__/
+*.pyc
+.pytest_cache/

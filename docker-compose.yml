@@ -9,6 +9,7 @@ services:
       SOCIAL_EMPIRES_UPSTREAM: social-empires:5055
       SOCIAL_WARS_UPSTREAM: social-wars:5056
       EMPIRES_AND_ALLIES_UPSTREAM: empires-and-allies:5058
+      FARMVILLE_1_UPSTREAM: farmville-1:5057
     volumes:
       - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -18,6 +19,7 @@ services:
       - social-empires
       - social-wars
       - empires-and-allies
+      - farmville-1
 
   portal:
     image: node:22-alpine
@@ -85,6 +87,24 @@ services:
       GUEST_SESSION_TTL_SECONDS: "1800"
     expose:
       - "5058"
+
+  farmville-1:
+    build:
+      context: .
+      dockerfile: games/farmville_1/Dockerfile
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "5057"
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-replace-with-64-hex-chars}
+      DATABASE_URL: ${DATABASE_URL:-}
+      STATIC_ASSETS_BASE_URL: ${STATIC_ASSETS_BASE_URL:-}
+      SAVE_FLUSH_INTERVAL_SECONDS: "30"
+      GUEST_SESSION_TTL_SECONDS: "1800"
+    expose:
+      - "5057"
 
 volumes:
   caddy_data:

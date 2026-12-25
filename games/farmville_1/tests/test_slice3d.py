@@ -229,7 +229,7 @@ def fv_env(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     server.app.config["TESTING"] = True
     return {
         "app": server.app,
-        "client": server.app.test_client(),
+        "client": server.app.test_client(use_cookies=False),
         "store": store,
         "manager": manager,
         "player": player,
