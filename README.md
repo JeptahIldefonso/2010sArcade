@@ -132,7 +132,7 @@ npm run build
 npx playwright test
 ```
 
-Playwright starts `npm run start` automatically. `portal/tests/e2e/isolation.spec.ts` spawns `portal/tests/e2e/se_e2e_server.py` using the repo virtualenv (`.venv/bin/python` on Linux/macOS, `.venv/Scripts/python.exe` on Windows). Set `E2E_PYTHON` to point at a specific interpreter.
+Playwright starts `npm run start` automatically. `portal/tests/e2e/isolation.spec.ts` spawns `portal/tests/e2e/se_e2e_server.py` using the repo virtualenv (`.venv/bin/python` on Linux/macOS, `.venv/Scripts/python.exe` on Windows). Set `E2E_PYTHON` to point at a specific interpreter. The E2E harness swaps PostgreSQL for an in-memory store and stubs game-data config, so it runs on a clean checkout without the game asset bundle.
 
 ### 5. Optional: run the full stack with Docker
 
@@ -150,9 +150,9 @@ docker compose up --build
 | Portal typecheck, lint, unit tests, build | `cd portal && npm run typecheck && npm run lint && npm run test && npm run build` |
 | Portal E2E (10 tests) | `cd portal && npx playwright test` |
 | Python save adapter | `cd packages/cloud-save-py && ruff check . && mypy . && pytest` |
-| Social Empires backend tests | `pytest games/social_empires/tests` (with the repo virtualenv active) |
+| Social Empires backend tests (optional; needs local runtime config) | `pytest games/social_empires/tests` (with the repo virtualenv active) |
 
-The same checks run on every push and pull request via [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+The portal, save adapter, and Playwright checks run on every push and pull request via [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ## Security model
 
