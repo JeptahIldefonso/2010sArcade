@@ -4,7 +4,7 @@ import Link from "next/link";
 import { GAME_CATALOG, type GameEntry } from "@/lib/catalog";
 import { usePortal } from "@/components/portal-context";
 import { GameCard } from "@/components/GameCard";
-import { GamepadIcon, GoogleIcon, PlayIcon } from "@/components/Icons";
+import { ArrowUpRightIcon, GamepadIcon, GoogleIcon, PlayIcon } from "@/components/Icons";
 
 interface GameModuleProps {
   game: GameEntry;
@@ -14,6 +14,8 @@ export function GameModule({ game }: GameModuleProps) {
   const { isLoggedIn, busy, launchGame, signInWithGoogle } = usePortal();
   const isPlayable = game.status === "playable";
   const relatedGames = GAME_CATALOG.filter((entry) => entry.slug !== game.slug);
+  const catalogIndex = GAME_CATALOG.findIndex((entry) => entry.slug === game.slug);
+  const plateNumber = catalogIndex >= 0 ? String(catalogIndex + 1).padStart(2, "0") : null;
 
   return (
     <div className="game-module">
@@ -42,10 +44,17 @@ export function GameModule({ game }: GameModuleProps) {
           </div>
 
           <div className="game-module-panel">
-            <span className={`status-badge status-badge--${game.status}`}>
-              <span className="status-dot" aria-hidden="true" />
-              {game.statusLabel}
-            </span>
+            <div className="game-module-meta">
+              <span className={`status-badge status-badge--${game.status}`}>
+                <span className="status-dot" aria-hidden="true" />
+                {game.statusLabel}
+              </span>
+              {plateNumber && (
+                <span className="plate-index" aria-hidden="true">
+                  {plateNumber}
+                </span>
+              )}
+            </div>
             <h1 id="game-title" className="game-module-title">
               {game.title}
             </h1>
@@ -84,7 +93,7 @@ export function GameModule({ game }: GameModuleProps) {
                         onClick={() => void launchGame(game.slug, "guest")}
                         disabled={busy}
                       >
-                        <GamepadIcon size={18} />
+                        <GamepadIcon size={17} className="btn-icon" />
                         Play as Guest
                       </button>
                       <button
@@ -93,7 +102,7 @@ export function GameModule({ game }: GameModuleProps) {
                         onClick={() => void signInWithGoogle()}
                         disabled={busy}
                       >
-                        <GoogleIcon size={17} />
+                        <GoogleIcon size={15} className="btn-icon" />
                         Sign in with Google
                       </button>
                     </div>
@@ -162,7 +171,10 @@ export function GameModule({ game }: GameModuleProps) {
               <p className="section-sub">Other titles in the 2010s Arcade preservation queue.</p>
             </div>
             <Link href="/games" className="text-link">
-              View all games
+              <span>View all games</span>
+              <span className="arrow-circle arrow-circle--sm" aria-hidden="true">
+                <ArrowUpRightIcon size={12} />
+              </span>
             </Link>
           </div>
           <div className="game-grid">

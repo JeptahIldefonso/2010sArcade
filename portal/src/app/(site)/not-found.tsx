@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRightIcon } from "@/components/Icons";
+import { ArrowUpRightIcon } from "@/components/Icons";
 
 export default function SiteNotFound() {
   return (
@@ -12,8 +12,10 @@ export default function SiteNotFound() {
           now and what is still in preservation.
         </p>
         <Link href="/games" className="btn btn--primary btn--lg">
-          Back to all games
-          <ArrowRightIcon size={15} />
+          <span>Back to all games</span>
+          <span className="arrow-circle arrow-circle--sm" aria-hidden="true">
+            <ArrowUpRightIcon size={12} />
+          </span>
         </Link>
       </div>
     </div>

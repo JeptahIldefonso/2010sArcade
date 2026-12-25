@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { GameEntry } from "@/lib/catalog";
+import { GAME_CATALOG, type GameEntry } from "@/lib/catalog";
+import { ArrowUpRightIcon } from "@/components/Icons";
 
 interface GameCardProps {
   game: GameEntry;
@@ -7,6 +8,9 @@ interface GameCardProps {
 }
 
 export function GameCard({ game, className }: GameCardProps) {
+  const catalogIndex = GAME_CATALOG.findIndex((entry) => entry.slug === game.slug);
+  const plateNumber = catalogIndex >= 0 ? String(catalogIndex + 1).padStart(2, "0") : null;
+
   return (
     <article
       className={`game-card${className ? ` ${className}` : ""}`}
@@ -30,15 +34,27 @@ export function GameCard({ game, className }: GameCardProps) {
           </span>
         </div>
         <div className="game-card-body">
-          <h3 className="game-card-title">{game.title}</h3>
+          <div className="game-card-title-row">
+            <h3 className="game-card-title">{game.title}</h3>
+            {plateNumber && (
+              <span className="plate-index" aria-hidden="true">
+                {plateNumber}
+              </span>
+            )}
+          </div>
           <p className="game-card-tagline">{game.tagline}</p>
-          <ul className="game-card-tags" aria-label="Genres">
-            {game.genres.map((genre) => (
-              <li key={genre} className="tag">
-                {genre}
-              </li>
-            ))}
-          </ul>
+          <div className="game-card-foot">
+            <ul className="game-card-tags" aria-label="Genres">
+              {game.genres.map((genre) => (
+                <li key={genre} className="tag">
+                  {genre}
+                </li>
+              ))}
+            </ul>
+            <span className="arrow-circle arrow-circle--sm" aria-hidden="true">
+              <ArrowUpRightIcon size={12} />
+            </span>
+          </div>
         </div>
       </Link>
     </article>

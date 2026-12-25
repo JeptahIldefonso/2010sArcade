@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { getGameBySlug } from "@/lib/catalog";
 import { usePortal } from "@/components/portal-context";
-import { ArrowRightIcon, GamepadIcon, GoogleIcon, PlayIcon } from "@/components/Icons";
+import { ArrowUpRightIcon, GamepadIcon, GoogleIcon, PlayIcon } from "@/components/Icons";
 
 const FEATURED_SLUG = "social_empires";
 
@@ -13,6 +13,28 @@ export function HomeHero() {
 
   return (
     <section className="home-hero" id="start" aria-labelledby="home-title">
+      <svg
+        className="hero-compass-line"
+        viewBox="0 0 1440 680"
+        fill="none"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        <path
+          d="M -80 620 Q 520 -120 1520 260"
+          stroke="#141413"
+          strokeWidth="1"
+          strokeOpacity="0.1"
+        />
+        <circle
+          cx="980"
+          cy="140"
+          r="520"
+          stroke="#141413"
+          strokeWidth="0.75"
+          strokeOpacity="0.045"
+        />
+      </svg>
       <div className="container hero-grid">
         <div className="hero-copy">
           <p className="hero-kicker">Flash-era worlds, back in the browser</p>
@@ -38,8 +60,10 @@ export function HomeHero() {
                   Play Social Empires
                 </button>
                 <Link href={`/game/${FEATURED_SLUG}`} className="btn btn--paper btn--lg">
-                  View game page
-                  <ArrowRightIcon size={15} />
+                  <span>View game page</span>
+                  <span className="arrow-circle arrow-circle--sm" aria-hidden="true">
+                    <ArrowUpRightIcon size={12} />
+                  </span>
                 </Link>
               </>
             ) : (
@@ -50,7 +74,7 @@ export function HomeHero() {
                   onClick={() => void launchGame(FEATURED_SLUG, "guest")}
                   disabled={busy}
                 >
-                  <GamepadIcon size={18} />
+                  <GamepadIcon size={17} className="btn-icon" />
                   Play as Guest
                 </button>
                 <button
@@ -59,7 +83,7 @@ export function HomeHero() {
                   onClick={() => void signInWithGoogle()}
                   disabled={busy}
                 >
-                  <GoogleIcon size={17} />
+                  <GoogleIcon size={15} className="btn-icon" />
                   Sign in with Google
                 </button>
               </>
@@ -91,12 +115,19 @@ export function HomeHero() {
               </div>
               <div className="hero-feature-body">
                 <div>
-                  <p className="hero-feature-label">Featured game</p>
+                  <div className="hero-feature-meta">
+                    <span className="plate-index" aria-hidden="true">
+                      01
+                    </span>
+                    <p className="hero-feature-label">Featured game</p>
+                  </div>
                   <p className="hero-feature-title">{featured.title}</p>
                 </div>
                 <span className="hero-feature-link">
-                  Open game page
-                  <ArrowRightIcon size={15} />
+                  <span>Open game page</span>
+                  <span className="arrow-circle" aria-hidden="true">
+                    <ArrowUpRightIcon size={13} />
+                  </span>
                 </span>
               </div>
             </Link>

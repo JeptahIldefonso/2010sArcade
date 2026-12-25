@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { GAME_CATALOG } from "@/lib/catalog";
 import { usePortal } from "@/components/portal-context";
-import { ChevronDownIcon, CloseIcon, MenuIcon } from "@/components/Icons";
+import { ArrowUpRightIcon, ChevronDownIcon, CloseIcon, MenuIcon } from "@/components/Icons";
 
 function navLinkClass(active: boolean): string {
   return active ? "nav-link nav-link--active" : "nav-link";
@@ -91,7 +91,7 @@ export function SiteHeader() {
               <div id="titles-menu-panel" className="titles-panel">
                 <p className="titles-panel-label">Game pages</p>
                 <ul className="titles-panel-list">
-                  {GAME_CATALOG.map((game) => (
+                  {GAME_CATALOG.map((game, index) => (
                     <li key={game.slug}>
                       <Link href={`/game/${game.slug}`} className="title-menu-link" onClick={() => setTitlesOpen(false)}>
                         <img
@@ -108,12 +108,18 @@ export function SiteHeader() {
                             {game.statusLabel}
                           </span>
                         </span>
+                        <span className="title-menu-index" aria-hidden="true">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
                       </Link>
                     </li>
                   ))}
                 </ul>
                 <Link href="/games" className="titles-panel-all" onClick={() => setTitlesOpen(false)}>
-                  Browse all games
+                  <span>Browse all games</span>
+                  <span className="arrow-circle arrow-circle--sm" aria-hidden="true">
+                    <ArrowUpRightIcon size={12} />
+                  </span>
                 </Link>
               </div>
             )}
@@ -137,7 +143,10 @@ export function SiteHeader() {
             </>
           ) : (
             <Link href="/#start" className="header-signin">
-              Sign in
+              <span>Sign in</span>
+              <span className="arrow-circle arrow-circle--sm" aria-hidden="true">
+                <ArrowUpRightIcon size={12} />
+              </span>
             </Link>
           )}
         </div>
@@ -211,7 +220,10 @@ export function SiteHeader() {
                 </>
               ) : (
                 <Link href="/#start" className="header-signin" onClick={() => setMobileOpen(false)}>
-                  Sign in
+                  <span>Sign in</span>
+                  <span className="arrow-circle arrow-circle--sm" aria-hidden="true">
+                    <ArrowUpRightIcon size={12} />
+                  </span>
                 </Link>
               )}
             </div>

@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Barlow_Condensed, IBM_Plex_Sans } from "next/font/google";
+import { Bodoni_Moda, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 
-const displayFont = Barlow_Condensed({
+const displayFont = Bodoni_Moda({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-display",
   display: "swap",
@@ -14,6 +14,7 @@ const displayFont = Barlow_Condensed({
 const bodyFont = IBM_Plex_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
   variable: "--font-body",
   display: "swap",
 });
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F2EFE6",
+  themeColor: "#F4F2EC",
   width: "device-width",
   initialScale: 1,
   colorScheme: "light",
