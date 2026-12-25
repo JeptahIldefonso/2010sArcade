@@ -185,4 +185,24 @@ describe("POST /api/games/[slug]/launch handler", () => {
     expect(data.launchUrl).toBe("/games/empires_and_allies/");
     expect(data.persistent).toBe(false);
   });
+
+  it("launches farmville_1 guest session targeting /games/farmville_1/", async () => {
+    const req = new Request("https://arcade.local/api/games/farmville_1/launch", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ mode: "guest" }),
+    });
+
+    const verifier = new JWKSVerifier(SUPABASE_URL, { fetcher: async () => ({ keys: [] }) });
+    const res = await handleGameLaunch(req, "farmville_1", {
+      secretKeyHex: SECRET_HEX,
+      verifier,
+    });
+
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as Record<string, unknown>;
+    expect(data.mode).toBe("guest");
+    expect(data.launchUrl).toBe("/games/farmville_1/");
+    expect(data.persistent).toBe(false);
+  });
 });
