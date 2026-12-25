@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Original illustration of a sunlit medieval village and castle on green hills">
+  <defs>
+    <linearGradient id="se-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d93dc"/>
+      <stop offset="0.55" stop-color="#9bd4f4"/>
+      <stop offset="1" stop-color="#ffdf9e"/>
+    </linearGradient>
+    <radialGradient id="se-sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff6cf" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#ffe29a" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffe29a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="se-mount-far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#86b4d6"/>
+      <stop offset="1" stop-color="#5b8fb5"/>
+    </linearGradient>
+    <linearGradient id="se-mount-near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6397bb"/>
+      <stop offset="1" stop-color="#3f769f"/>
+    </linearGradient>
+    <linearGradient id="se-hill-back" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd160"/>
+      <stop offset="1" stop-color="#5caf45"/>
+    </linearGradient>
+    <linearGradient id="se-hill-mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#72c152"/>
+      <stop offset="1" stop-color="#489238"/>
+    </linearGradient>
+    <linearGradient id="se-hill-front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#55a63f"/>
+      <stop offset="1" stop-color="#2f7029"/>
+    </linearGradient>
+    <linearGradient id="se-wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0e4cc"/>
+      <stop offset="1" stop-color="#c9b592"/>
+    </linearGradient>
+    <linearGradient id="se-roof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f7bd4"/>
+      <stop offset="1" stop-color="#1e4a94"/>
+    </linearGradient>
+    <linearGradient id="se-roof-red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8704b"/>
+      <stop offset="1" stop-color="#b23a2b"/>
+    </linearGradient>
+    <linearGradient id="se-path" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#e6c88f"/>
+      <stop offset="1" stop-color="#f4deb0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#se-sky)"/>
+  <circle cx="1005" cy="150" r="250" fill="url(#se-sun)"/>
+  <circle cx="1005" cy="150" r="54" fill="#fff4c8" opacity="0.92"/>
+
+  <!-- clouds -->
+  <g fill="#ffffff" opacity="0.86">
+    <path d="M110 150c18-34 58-44 92-30 16-30 62-38 90-10 32-6 62 12 68 40H110z"/>
+    <path d="M430 92c14-24 44-30 68-18 16-22 52-24 72-2 24-2 42 10 48 30H430z" opacity="0.7"/>
+    <path d="M860 260c16-24 46-28 68-16 14-20 46-24 66-4 18 0 32 8 40 20H860z" opacity="0.55"/>
+  </g>
+  <g fill="none" stroke="#3f6c8d" stroke-width="3" stroke-linecap="round" opacity="0.55">
+    <path d="M300 200q10-12 20 0q10-12 20 0"/>
+    <path d="M356 176q8-10 16 0q8-10 16 0"/>
+    <path d="M690 150q8-10 16 0q8-10 16 0"/>
+  </g>
+
+  <!-- distant mountains -->
+  <path d="M0 430 130 300 230 378 350 255 470 380 610 290 760 410 900 300 1040 400 1150 315 1280 414V500H0z" fill="url(#se-mount-far)" opacity="0.8"/>
+  <path d="M350 255 390 296 350 286 318 318zM900 300 940 348 902 334 872 362z" fill="#eaf5fb" opacity="0.75"/>
+  <path d="M0 470 110 370 220 444 330 350 470 460 600 390 760 480 880 400 1010 474 1140 388 1280 470V540H0z" fill="url(#se-mount-near)" opacity="0.9"/>
+
+  <!-- rolling hills -->
+  <path d="M0 498c170-76 360-92 540-40 196 56 400 40 740-54v316H0z" fill="url(#se-hill-back)"/>
+  <path d="M0 560c190-94 430-92 650-22 190 60 420 44 630-40v222H0z" fill="url(#se-hill-mid)"/>
+  <path d="M0 642c210-70 450-72 690-14 200 48 400 36 590-22v114H0z" fill="url(#se-hill-front)"/>
+
+  <!-- castle hill -->
+  <path d="M700 542c64-110 186-166 318-150 94 12 176 62 262 150z" fill="#5db348"/>
+  <path d="M742 512c62-84 158-124 260-112 70 8 132 48 190 112z" fill="#6ec455" opacity="0.72"/>
+
+  <!-- castle -->
+  <g>
+    <rect x="850" y="372" width="214" height="128" fill="url(#se-wall)" stroke="#8f7a5a" stroke-width="3"/>
+    <rect x="850" y="372" width="214" height="16" fill="#d8c7a8"/>
+    <path d="M838 374h22v-18h20v18h28v-18h20v18h56v-18h20v18h28v-18h20v18h24v16H838z" fill="#cbb898"/>
+    <!-- gate -->
+    <path d="M930 500v-52c0-24 14-40 34-40s34 16 34 40v52z" fill="#5a4630"/>
+    <path d="M938 500v-50c0-18 11-32 26-32s26 14 26 32v50z" fill="#2f2418"/>
+    <!-- main keep -->
+    <rect x="902" y="286" width="118" height="102" fill="url(#se-wall)" stroke="#8f7a5a" stroke-width="3"/>
+    <path d="M894 290 962 228l68 62z" fill="url(#se-roof)"/>
+    <path d="M955 232h14v-34h-14z" fill="#5a4630"/>
+    <path d="M969 200l42 12-42 14z" fill="#ffd15c"/>
+    <!-- side towers -->
+    <rect x="812" y="322" width="66" height="180" fill="url(#se-wall)" stroke="#8f7a5a" stroke-width="3"/>
+    <path d="M802 326 845 264l43 62z" fill="url(#se-roof)"/>
+    <rect x="832" y="366" width="16" height="30" rx="8" fill="#3b5d7e"/>
+    <rect x="832" y="424" width="16" height="26" rx="8" fill="#3b5d7e"/>
+    <rect x="1034" y="332" width="62" height="170" fill="url(#se-wall)" stroke="#8f7a5a" stroke-width="3"/>
+    <path d="M1026 336 1065 278l39 58z" fill="url(#se-roof)"/>
+    <rect x="1058" y="376" width="15" height="28" rx="7.5" fill="#3b5d7e"/>
+    <rect x="1058" y="430" width="15" height="24" rx="7.5" fill="#3b5d7e"/>
+    <!-- flags -->
+    <path d="M1065 278v-36" stroke="#5a4630" stroke-width="5"/>
+    <path d="M1065 244l40 11-40 14z" fill="#ffd15c"/>
+    <path d="M845 264v-34" stroke="#5a4630" stroke-width="5"/>
+    <path d="M845 232l36 10-36 13z" fill="#4f9cff"/>
+    <!-- windows -->
+    <rect x="930" y="314" width="18" height="30" rx="9" fill="#3b5d7e"/>
+    <rect x="974" y="314" width="18" height="30" rx="9" fill="#3b5d7e"/>
+    <rect x="900" y="384" width="16" height="26" rx="8" fill="#3b5d7e"/>
+    <rect x="994" y="384" width="16" height="26" rx="8" fill="#3b5d7e"/>
+  </g>
+
+  <!-- winding path -->
+  <path d="M392 720c38-70 118-102 166-146 52-48 64-96 140-124 42-16 74-28 96-44l34 12c-26 28-68 42-116 62-64 28-82 78-128 120-52 48-102 80-126 120z" fill="url(#se-path)"/>
+  <path d="M430 706c46-54 108-84 150-124" fill="none" stroke="#d2b47c" stroke-width="4" stroke-dasharray="10 14" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- village houses -->
+  <g>
+    <!-- left house -->
+    <rect x="120" y="540" width="162" height="112" fill="url(#se-wall)" stroke="#8f7a5a" stroke-width="3"/>
+    <path d="M102 544 201 452l99 92z" fill="url(#se-roof-red)"/>
+    <rect x="192" y="590" width="30" height="62" fill="#6a4a2d"/>
+    <rect x="140" y="572" width="30" height="32" rx="4" fill="#4a6f8f"/>
+    <rect x="244" y="572" width="30" height="32" rx="4" fill="#4a6f8f"/>
+    <path d="M140 588h30M155 572v32M244 588h30M259 572v32" stroke="#d8c8ab" stroke-width="3"/>
+    <!-- right house -->
+    <rect x="330" y="572" width="140" height="92" fill="#eadbc0" stroke="#8f7a5a" stroke-width="3"/>
+    <path d="M314 576 400 496l86 80z" fill="#d4603e"/>
+    <rect x="382" y="612" width="28" height="52" fill="#6a4a2d"/>
+    <rect x="346" y="598" width="26" height="28" rx="4" fill="#4a6f8f"/>
+    <rect x="430" y="598" width="26" height="28" rx="4" fill="#4a6f8f"/>
+    <!-- tiny far house -->
+    <rect x="520" y="528" width="86" height="58" fill="#e7d7ba" stroke="#8f7a5a" stroke-width="2.5"/>
+    <path d="M510 532 563 484l53 48z" fill="#c95236"/>
+    <rect x="552" y="554" width="20" height="32" fill="#6a4a2d"/>
+    <!-- chimney smoke -->
+    <path d="M242 476c-6-18 10-24 6-40 10 10 22 20 12 40z" fill="#ffffff" opacity="0.55"/>
+    <path d="M256 462c-4-14 8-18 6-30 10 8 16 18 10 30z" fill="#ffffff" opacity="0.38"/>
+  </g>
+
+  <!-- trees -->
+  <g>
+    <rect x="58" y="616" width="16" height="70" rx="6" fill="#6b4a2b"/>
+    <circle cx="66" cy="596" r="52" fill="#2f7f37"/>
+    <circle cx="36" cy="616" r="34" fill="#3b9642"/>
+    <circle cx="96" cy="618" r="32" fill="#27702f"/>
+    <rect x="540" y="612" width="14" height="72" rx="6" fill="#6b4a2b"/>
+    <circle cx="547" cy="592" r="46" fill="#318637"/>
+    <circle cx="520" cy="612" r="30" fill="#3f9c45"/>
+    <circle cx="576" cy="612" r="28" fill="#2a7530"/>
+    <rect x="1178" y="594" width="16" height="90" rx="6" fill="#6b4a2b"/>
+    <circle cx="1186" cy="568" r="58" fill="#2c7a34"/>
+    <circle cx="1150" cy="600" r="38" fill="#3a9640"/>
+    <circle cx="1222" cy="602" r="36" fill="#256c2c"/>
+    <rect x="704" y="632" width="13" height="64" rx="6" fill="#6b4a2b"/>
+    <circle cx="710" cy="612" r="40" fill="#3a9541"/>
+    <circle cx="686" cy="632" r="26" fill="#2f8036"/>
+  </g>
+
+  <!-- foreground grass tufts and flowers -->
+  <g fill="#2d7229" opacity="0.8">
+    <path d="M270 720c4-24 10-24 12-38 8 16 12 20 14 38z"/>
+    <path d="M980 720c4-22 12-26 14-40 8 16 12 22 14 40z"/>
+    <path d="M770 706c4-18 10-20 12-30 6 12 10 16 12 30z"/>
+  </g>
+  <g>
+    <circle cx="314" cy="684" r="4" fill="#fff2a8"/>
+    <circle cx="326" cy="694" r="3.5" fill="#ffd0d0"/>
+    <circle cx="1012" cy="690" r="4" fill="#fff2a8"/>
+    <circle cx="1132" cy="682" r="4" fill="#ffd0d0"/>
+    <circle cx="634" cy="696" r="4" fill="#fff2a8"/>
+    <circle cx="652" cy="706" r="3.5" fill="#ffffff"/>
+  </g>
+</svg>

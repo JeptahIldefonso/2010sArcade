@@ -1,0 +1,115 @@
+export type GameStatus = "playable" | "in_preservation";
+
+export interface GameEntry {
+  slug: string;
+  title: string;
+  status: GameStatus;
+  statusLabel: "Playable now" | "In preservation";
+  genres: readonly string[];
+  tagline: string;
+  description: string;
+  runtime: string;
+  backend: string;
+  saveModes: string;
+  statusDetail: string;
+  cover: string;
+  coverAlt: string;
+}
+
+export const GAME_CATALOG: readonly GameEntry[] = [
+  {
+    slug: "social_empires",
+    title: "Social Empires",
+    status: "playable",
+    statusLabel: "Playable now",
+    genres: ["Strategy", "Social", "Fantasy"],
+    tagline: "Build a kingdom, raise an army, and rule a cartoon medieval world.",
+    description:
+      "A medieval fantasy strategy game from the Flash era. Grow your village, train troops, and raid rival kingdoms. It runs in the browser on WebAssembly Ruffle with a preserved JSON POST backend and optional Google cloud saves.",
+    runtime: "WebAssembly Ruffle (self-hosted)",
+    backend: "JSON POST game server",
+    saveModes: "Google cloud saves + ephemeral Guest sessions",
+    statusDetail: "Playable now through the same-origin game runtime.",
+    cover: "/games/social_empires/cover.svg",
+    coverAlt: "Original illustration of a sunny medieval village and castle on green hills.",
+  },
+  {
+    slug: "social_wars",
+    title: "Social Wars",
+    status: "in_preservation",
+    statusLabel: "In preservation",
+    genres: ["Strategy", "Sci-fi"],
+    tagline: "Command a futuristic base and battle across a sci-fi frontier.",
+    description:
+      "A sci-fi strategy title waiting in the preservation queue. The backend still needs containerization and its static assets must move to Cloudflare R2 before the game can open in the browser.",
+    runtime: "WebAssembly Ruffle (planned)",
+    backend: "Python game server (containerization pending)",
+    saveModes: "Cloud saves planned",
+    statusDetail:
+      "Queued after asset offload to Cloudflare R2 and containerization. A Ruffle sprite hit-test issue still needs re-checking.",
+    cover: "/games/social_wars/cover.svg",
+    coverAlt: "Original illustration of a futuristic base and dropship on an alien coast.",
+  },
+  {
+    slug: "empires_and_allies",
+    title: "Empires & Allies",
+    status: "in_preservation",
+    statusLabel: "In preservation",
+    genres: ["Strategy", "Modern military"],
+    tagline: "Command modern armies across land, sea, and air.",
+    description:
+      "A modern-military strategy title in the preservation queue. Its PyAMF / AMF3 backend has been verified with the Ruffle AMF normalization shim; PostgreSQL migration and container packaging remain.",
+    runtime: "WebAssembly Ruffle with AMF normalization shim",
+    backend: "PyAMF / AMF3 game server",
+    saveModes: "Cloud saves planned",
+    statusDetail:
+      "Launch spike verified. PostgreSQL migration and container packaging are still pending.",
+    cover: "/games/empires_and_allies/cover.svg",
+    coverAlt: "Original illustration of a coastal military scene with a destroyer and jets at dawn.",
+  },
+  {
+    slug: "farmville_1",
+    title: "FarmVille 1",
+    status: "in_preservation",
+    statusLabel: "In preservation",
+    genres: ["Farming", "Social"],
+    tagline: "Plant, harvest, and grow a farm alongside your neighbors.",
+    description:
+      "A social farming classic awaiting asset preservation. Roughly 17 GB of archived game assets must be deduplicated and moved to Cloudflare R2, then cloud-save wiring can begin.",
+    runtime: "WebAssembly Ruffle (planned)",
+    backend: "Pending containerization",
+    saveModes: "Cloud saves planned",
+    statusDetail:
+      "Asset deduplication from a roughly 17 GB WARC archive is pending, followed by cloud-save wiring.",
+    cover: "/games/farmville_1/cover.svg",
+    coverAlt: "Original illustration of a red barn, wheat fields, and tractor under a blue summer sky.",
+  },
+  {
+    slug: "cityville",
+    title: "CityVille",
+    status: "in_preservation",
+    statusLabel: "In preservation",
+    genres: ["City builder", "Social"],
+    tagline: "Grow a quiet town into a busy, bustling city.",
+    description:
+      "A city-building title in the preservation queue. It uses a separate .NET backend that needs its own preservation spike before the game can be packaged and played here.",
+    runtime: "WebAssembly Ruffle (planned)",
+    backend: "C# / .NET (separate preservation spike)",
+    saveModes: "Cloud saves planned",
+    statusDetail: "Separate .NET backend preservation spike is pending.",
+    cover: "/games/cityville/cover.svg",
+    coverAlt: "Original illustration of a cheerful downtown skyline at dusk with a water tower and ferris wheel.",
+  },
+] as const;
+
+export const PLAYABLE_SLUGS: readonly string[] = GAME_CATALOG.filter(
+  (game) => game.status === "playable",
+).map((game) => game.slug);
+
+export function getGameBySlug(slug: string): GameEntry | undefined {
+  return GAME_CATALOG.find((game) => game.slug === slug);
+}
+
+export function isPlayableGame(game: GameEntry): boolean {
+  return game.status === "playable";
+}

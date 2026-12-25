@@ -1,9 +1,10 @@
-import { ArcadeShell } from "@/components/ArcadeShell";
+import type { ReactNode } from "react";
+import { PortalChrome } from "@/components/PortalChrome";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
+export default async function SiteLayout({ children }: { children: ReactNode }) {
   let initialUserEmail: string | null = null;
   try {
     const supabase = await createSupabaseServerClient();
@@ -17,5 +18,5 @@ export default async function HomePage() {
     initialUserEmail = null;
   }
 
-  return <ArcadeShell initialUserEmail={initialUserEmail} />;
+  return <PortalChrome initialUserEmail={initialUserEmail}>{children}</PortalChrome>;
 }
