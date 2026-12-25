@@ -145,4 +145,24 @@ describe("POST /api/games/[slug]/launch handler", () => {
 
     expect(res.status).toBe(401);
   });
+
+  it("launches social_wars guest session targeting /games/social_wars/", async () => {
+    const req = new Request("https://arcade.local/api/games/social_wars/launch", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ mode: "guest" }),
+    });
+
+    const verifier = new JWKSVerifier(SUPABASE_URL, { fetcher: async () => ({ keys: [] }) });
+    const res = await handleGameLaunch(req, "social_wars", {
+      secretKeyHex: SECRET_HEX,
+      verifier,
+    });
+
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as Record<string, unknown>;
+    expect(data.mode).toBe("guest");
+    expect(data.launchUrl).toBe("/games/social_wars/");
+    expect(data.persistent).toBe(false);
+  });
 });
