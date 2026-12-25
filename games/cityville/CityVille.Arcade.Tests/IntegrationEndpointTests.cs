@@ -130,7 +130,15 @@ public sealed class IntegrationEndpointTests : IClassFixture<WebApplicationFacto
         Assert.Equal(HttpStatusCode.Redirect, asset.StatusCode);
         Assert.Equal("https://cdn.example.invalid/cityville/assets/buildings/bakery.png", asset.Headers.Location?.ToString());
 
-        var traversal = await client.GetAsync("/assets/%2e%2e/secret.txt");
-        Assert.Equal(HttpStatusCode.BadRequest, traversal.StatusCode);
+        // TestServer collapses /assets/%2e%2e/secret.txt -> /secret.txt pre-pipeline (404),
+        // while Kestrel preserves RawTarget and returns 400. Verify both encoded traversal forms are blocked.
+        var collapsedTraversal = await client.GetAsync("/assets/%2e%2e/secret.txt");
+        Assert.Contains(collapsedTraversal.StatusCode, new[] { HttpStatusCode.BadRequest, HttpStatusCode.NotFound });
+
+        var doubleEncodedTraversal = await client.GetAsync("/assets/%252e%252e/secret.txt");
+        Assert.Equal(HttpStatusCode.BadRequest, doubleEncodedTraversal.StatusCode);
+
+        var backslashTraversal = await client.GetAsync("/assets/buildings%5c..%5csecret.txt");
+        Assert.Equal(HttpStatusCode.BadRequest, backslashTraversal.StatusCode);
     }
 }

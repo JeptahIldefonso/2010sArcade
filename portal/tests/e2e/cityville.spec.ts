@@ -43,7 +43,7 @@ async function routeGameProxy(context: BrowserContext) {
   await context.route("**/games/cityville/**", async (route) => {
     const req = route.request();
     const url = new URL(req.url());
-    if (url.pathname.startsWith("/api/")) {
+    if (url.pathname.startsWith("/api/") || url.pathname.endsWith("/cover.svg")) {
       await route.continue();
       return;
     }
@@ -55,6 +55,7 @@ async function routeGameProxy(context: BrowserContext) {
 }
 
 test.describe("2010s Arcade — Slice 4A CityVille (.NET 10) E2E", () => {
+  test.describe.configure({ mode: "serial" });
   let cvProcess: ChildProcess | null = null;
 
   test.beforeAll(async ({ request }) => {

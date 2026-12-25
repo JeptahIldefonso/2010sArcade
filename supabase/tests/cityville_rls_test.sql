@@ -27,7 +27,32 @@ DO $$
 BEGIN
   BEGIN
     PERFORM COUNT(*) FROM cityville.players;
-    RAISE EXCEPTION 'Expected authenticated access denial on cityville schema';
+    RAISE EXCEPTION 'Expected authenticated SELECT denial on cityville.players';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM COUNT(*) FROM cityville.worlds;
+    RAISE EXCEPTION 'Expected authenticated SELECT denial on cityville.worlds';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM COUNT(*) FROM cityville.world_objects;
+    RAISE EXCEPTION 'Expected authenticated SELECT denial on cityville.world_objects';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM COUNT(*) FROM cityville.seen_flags;
+    RAISE EXCEPTION 'Expected authenticated SELECT denial on cityville.seen_flags';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  BEGIN
+    INSERT INTO cityville.seen_flags (player_id, flag_key)
+    VALUES ('11111111-1111-1111-1111-111111111111', 'blocked');
+    RAISE EXCEPTION 'Expected authenticated INSERT denial on cityville.seen_flags';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 END $$;
@@ -39,7 +64,13 @@ DO $$
 BEGIN
   BEGIN
     PERFORM COUNT(*) FROM cityville.players;
-    RAISE EXCEPTION 'Expected anon access denial on cityville schema';
+    RAISE EXCEPTION 'Expected anon SELECT denial on cityville.players';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM COUNT(*) FROM cityville.seen_flags;
+    RAISE EXCEPTION 'Expected anon SELECT denial on cityville.seen_flags';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 END $$;
