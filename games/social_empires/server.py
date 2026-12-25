@@ -50,8 +50,40 @@ from version import version_name
 
 DEFAULT_GAME_VERSION = "SocialEmpires0926bsec.swf"
 DEFAULT_PORT = 5055
-STATIC_ASSETS_BASE_URL = os.environ.get("STATIC_ASSETS_BASE_URL", "").rstrip("/")
+GAME_SLUG = "social_empires"
 RUFFLE_JS_URL = os.environ.get("RUFFLE_JS_URL", "https://unpkg.com/@ruffle-rs/ruffle/ruffle.js")
+
+
+def _normalize_asset_rel_path(path: str) -> str:
+    """Validate and normalize a relative POSIX asset path."""
+    if "\\" in path:
+        raise ValueError(f"Invalid path separator in asset path: {path!r}")
+    parts = [part for part in path.split("/") if part not in ("", ".")]
+    if not parts or any(part == ".." for part in parts):
+        raise ValueError(f"Invalid asset path: {path!r}")
+    return "/".join(parts)
+
+
+def build_static_asset_url(path: str, base_url: str | None = None) -> str | None:
+    """Return `${STATIC_ASSETS_BASE_URL}/social_empires/<path>` when configured, else None."""
+    raw_base = os.environ.get("STATIC_ASSETS_BASE_URL", "") if base_url is None else base_url
+    resolved_base = raw_base.strip().rstrip("/")
+    if not resolved_base:
+        return None
+    rel_path = _normalize_asset_rel_path(path)
+    return f"{resolved_base}/{GAME_SLUG}/{rel_path}"
+
+
+def _serve_static_asset(rel_path: str) -> Any:
+    """Redirect to Cloudflare R2 when configured, otherwise serve read-only from ASSETS_DIR."""
+    try:
+        normalized = _normalize_asset_rel_path(rel_path)
+    except ValueError:
+        return ("", 400)
+    remote_url = build_static_asset_url(normalized)
+    if remote_url is not None:
+        return redirect(remote_url, code=302)
+    return send_from_directory(ASSETS_DIR, normalized)
 
 app = Flask(__name__, template_folder=TEMPLATES_DIR)
 
@@ -180,29 +212,24 @@ def css(path: str) -> Any:
 
 @app.route("/default01.static.socialpointgames.com/static/socialempires/swf/05122012_projectiles.swf")
 def similar_05122012_projectiles() -> Any:
-    return send_from_directory(os.path.join(ASSETS_DIR, "swf"), "20130417_projectiles.swf")
+    return _serve_static_asset("swf/20130417_projectiles.swf")
 
 
 @app.route(
     "/default01.static.socialpointgames.com/static/socialempires/swf/05122012_magicParticles.swf"
 )
 def similar_05122012_magicParticles() -> Any:
-    return send_from_directory(os.path.join(ASSETS_DIR, "swf"), "20131010_magicParticles.swf")
+    return _serve_static_asset("swf/20131010_magicParticles.swf")
 
 
 @app.route("/default01.static.socialpointgames.com/static/socialempires/swf/05122012_dynamic.swf")
 def similar_05122012_dynamic() -> Any:
-    return send_from_directory(os.path.join(ASSETS_DIR, "swf"), "120608_dynamic.swf")
+    return _serve_static_asset("swf/120608_dynamic.swf")
 
 
 @app.route("/default01.static.socialpointgames.com/static/socialempires/<path:path>")
 def static_assets_loader(path: str) -> Any:
-    local_candidate = os.path.join(ASSETS_DIR, path)
-    if os.path.isfile(local_candidate):
-        return send_from_directory(ASSETS_DIR, path)
-    if STATIC_ASSETS_BASE_URL:
-        return redirect(f"{STATIC_ASSETS_BASE_URL}/{path}", code=302)
-    return ("", 404)
+    return _serve_static_asset(path)
 
 
 ## GAME DYNAMIC (cookie-authenticated; raw browser USERID is never trusted)
