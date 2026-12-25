@@ -165,4 +165,24 @@ describe("POST /api/games/[slug]/launch handler", () => {
     expect(data.launchUrl).toBe("/games/social_wars/");
     expect(data.persistent).toBe(false);
   });
+
+  it("launches empires_and_allies guest session targeting /games/empires_and_allies/", async () => {
+    const req = new Request("https://arcade.local/api/games/empires_and_allies/launch", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ mode: "guest" }),
+    });
+
+    const verifier = new JWKSVerifier(SUPABASE_URL, { fetcher: async () => ({ keys: [] }) });
+    const res = await handleGameLaunch(req, "empires_and_allies", {
+      secretKeyHex: SECRET_HEX,
+      verifier,
+    });
+
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as Record<string, unknown>;
+    expect(data.mode).toBe("guest");
+    expect(data.launchUrl).toBe("/games/empires_and_allies/");
+    expect(data.persistent).toBe(false);
+  });
 });

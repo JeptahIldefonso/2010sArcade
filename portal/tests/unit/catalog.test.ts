@@ -16,7 +16,7 @@ describe("game catalog", () => {
     }
   });
 
-  it("lists the documented preservation lineup and marks Social Empires and Social Wars playable", () => {
+  it("lists the documented preservation lineup and marks Social Empires, Social Wars, and Empires & Allies playable", () => {
     expect(GAME_CATALOG.map((game) => game.slug)).toEqual([
       "social_empires",
       "social_wars",
@@ -26,7 +26,11 @@ describe("game catalog", () => {
     ]);
 
     const playable = GAME_CATALOG.filter((game) => game.status === "playable");
-    expect(playable.map((game) => game.slug)).toEqual(["social_empires", "social_wars"]);
+    expect(playable.map((game) => game.slug)).toEqual([
+      "social_empires",
+      "social_wars",
+      "empires_and_allies",
+    ]);
     for (const game of playable) {
       expect(game.statusLabel).toBe("Playable now");
     }
