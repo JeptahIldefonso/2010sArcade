@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type BrowserContext, type APIRequestContext } from "@playwright/test";
 
@@ -79,14 +80,14 @@ test.describe("2010s Arcade — Slice 1D E2E Smoke & Isolation", () => {
 
   test.beforeAll(async ({ request }) => {
     const repoRoot = path.resolve(process.cwd(), "..");
-    const pythonExe = path.join(
-      repoRoot,
-      "packages",
-      "cloud-save-py",
-      ".venv",
-      "Scripts",
-      "python.exe",
-    );
+    const venvDir = path.join(repoRoot, "packages", "cloud-save-py", ".venv");
+    const venvPython =
+      process.platform === "win32"
+        ? path.join(venvDir, "Scripts", "python.exe")
+        : path.join(venvDir, "bin", "python");
+    const pythonExe =
+      process.env.E2E_PYTHON ??
+      (fs.existsSync(venvPython) ? venvPython : process.platform === "win32" ? "python" : "python3");
     const scriptPath = path.join(process.cwd(), "tests", "e2e", "se_e2e_server.py");
     seProcess = spawn(pythonExe, [scriptPath], {
       env: { ...process.env, APP_SECRET_KEY: SECRET_HEX, E2E_SE_PORT: String(SE_PORT) },
