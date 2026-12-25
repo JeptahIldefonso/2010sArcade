@@ -7,6 +7,7 @@ services:
     environment:
       PORTAL_UPSTREAM: portal:3000
       SOCIAL_EMPIRES_UPSTREAM: social-empires:5055
+      SOCIAL_WARS_UPSTREAM: social-wars:5056
     volumes:
       - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -14,6 +15,7 @@ services:
     depends_on:
       - portal
       - social-empires
+      - social-wars
 
   portal:
     image: node:22-alpine
@@ -45,6 +47,24 @@ services:
       GUEST_SESSION_TTL_SECONDS: "1800"
     expose:
       - "5055"
+
+  social-wars:
+    build:
+      context: .
+      dockerfile: games/social_wars/Dockerfile
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "5056"
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-replace-with-64-hex-chars}
+      DATABASE_URL: ${DATABASE_URL:-}
+      STATIC_ASSETS_BASE_URL: ${STATIC_ASSETS_BASE_URL:-}
+      SAVE_FLUSH_INTERVAL_SECONDS: "30"
+      GUEST_SESSION_TTL_SECONDS: "1800"
+    expose:
+      - "5056"
 
 volumes:
   caddy_data:

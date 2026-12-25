@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8"/>
+        <title id="pageTitle">Social Wars</title>
+        <link rel="shortcut icon" href="img/icon.png"/>
+        <link rel="icon" type="image/png" href="img/icon.png"/>
+        <script src="{{RUFFLE_JS_URL}}"></script>
+    </head>
+    <body style="font-family: 'IBM Plex Sans', sans-serif">
+    <center>
+        {% if IS_GUEST %}
+        <div id="guest-caution-banner" role="status" aria-live="polite" style="width: 760px; margin-top: 16px; padding: 8px 12px; background: #fff3cd; border: 1px solid #d39e00; color: #533f03; font-size: 10pt;">
+            Playing as Guest — progress will not be saved. Sign in with Google to save your progress to the cloud.
+        </div>
+        {% endif %}
+        <div id="header" style="width: 760px; margin-top: 32px;">
+            <div id="session" style="float: right;">
+                {% if IS_GUEST %}
+                <p style="display:inline">Playing as <b>Guest</b> lvl {{save_info.level}}</p>
+                {% else %}
+                <p style="display:inline">Logged in as <b>{{save_info.name}}</b> lvl {{save_info.level}} (<a href="/">logout</a>)</p>
+                {% endif %}
+            </div>
+        </div>
+        <br>
+        <!-- Ruffle note: see ruffle-rs/ruffle#24594 ("Loading empire buildings" sprite SWFs hang) -->
+        <object>
+            <div id="ruffle"></div>
+            <script>
+                var ruffle = window.RufflePlayer.newest(),
+                player = Object.assign(document.getElementById("ruffle").appendChild(ruffle.createPlayer()), {
+                    width: 760,
+                    height: 600,
+                    style: 'width: 760px; height: 600px; background-color: #669C2C;',
+                });
+                var baseOrigin = window.location.origin;
+                var gameBase = baseOrigin + "/games/social_wars";
+                player.load({
+                    url: gameBase + "/static/socialwars/flash/SWLoader.swf?swftoload=" + gameBase + "/static/socialwars/flash/{{GAMEVERSION}}",
+                    backgroundColor: "#669C2C",
+                    allowScriptAccess: false,
+                    autoplay: true,
+                    upgradeToHttps: true,
+                    parameters: '\
+                        spdebug=notnull&brk=0\
+                        &staticUrl=' + gameBase + '/static/socialwars/&brk=0\
+                        &dynamicUrl=' + gameBase + '/dynamic/menvswomen/srvsexwars/&brk=0\
+                        &skiphash12341=notnull&brk=0\
+                        &fb_sig_user={{save_info.userid}}&brk=0\
+                        &user_key=session&brk=0\
+                        &language=en&brk=0\
+                        &accessToken=session&brk=0\
+                        &sex=m&brk=0\
+                        &lastLoggedIn=1349266517&brk=0\
+                        &dailyBonus=0&brk=0\
+                        &friendsInfo=[]&brk=0\
+                        &serverTime={{serverTime}}&brk=0\
+                        &forceSyncError=1&brk=0\
+                        &forceAttackReload=0&brk=0\
+                        &forceQuestReload=0&brk=0'
+                });
+            </script>
+        </object>
+    </center>
+    </body>
+</html>

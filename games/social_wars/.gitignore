@@ -1,0 +1,37 @@
+# Local game runtime data and upstream bundle assets (not redistributed)
+assets/
+config/
+distr/
+mods/
+stub/
+tools/
+templates/avatars/
+templates/css/
+templates/img/
+templates/login.html
+templates/play.html
+villages/quest/
+villages/*.json
+!villages/initial.json
+
+# Upstream standalone bundle documentation (see root README for project docs)
+FLASH.md
+LINUX.md
+README.md
+RELEASES.md
+
+social-warriors_*.exe
+build/
+.venv/
+saves/
+auctions/
+.idea
+__pycache__/
+.DS_Store
+.vs/
+*.lnk
+download_assets/
+Include/
+Lib/
+Scripts/
+pyvenv.cfg
