@@ -16,7 +16,7 @@ describe("game catalog", () => {
     }
   });
 
-  it("lists the documented preservation lineup and marks Social Empires, Social Wars, Empires & Allies, and FarmVille 1 playable", () => {
+  it("lists the documented preservation lineup and marks all five titles playable", () => {
     expect(GAME_CATALOG.map((game) => game.slug)).toEqual([
       "social_empires",
       "social_wars",
@@ -31,12 +31,10 @@ describe("game catalog", () => {
       "social_wars",
       "empires_and_allies",
       "farmville_1",
+      "cityville",
     ]);
     for (const game of playable) {
       expect(game.statusLabel).toBe("Playable now");
-    }
-    for (const game of GAME_CATALOG.filter((entry) => entry.status !== "playable")) {
-      expect(game.statusLabel).toBe("In preservation");
     }
   });
 
@@ -44,6 +42,7 @@ describe("game catalog", () => {
     expect(getGameBySlug("social_empires")?.title).toBe("Social Empires");
     expect(getGameBySlug("empires_and_allies")?.title).toBe("Empires & Allies");
     expect(getGameBySlug("farmville_1")?.title).toBe("FarmVille 1");
+    expect(getGameBySlug("cityville")?.title).toBe("CityVille");
     expect(getGameBySlug("not-a-game")).toBeUndefined();
   });
 });

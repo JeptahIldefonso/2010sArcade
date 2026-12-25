@@ -205,4 +205,24 @@ describe("POST /api/games/[slug]/launch handler", () => {
     expect(data.launchUrl).toBe("/games/farmville_1/");
     expect(data.persistent).toBe(false);
   });
+
+  it("launches cityville guest session targeting /games/cityville/", async () => {
+    const req = new Request("https://arcade.local/api/games/cityville/launch", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ mode: "guest" }),
+    });
+
+    const verifier = new JWKSVerifier(SUPABASE_URL, { fetcher: async () => ({ keys: [] }) });
+    const res = await handleGameLaunch(req, "cityville", {
+      secretKeyHex: SECRET_HEX,
+      verifier,
+    });
+
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as Record<string, unknown>;
+    expect(data.mode).toBe("guest");
+    expect(data.launchUrl).toBe("/games/cityville/");
+    expect(data.persistent).toBe(false);
+  });
 });
