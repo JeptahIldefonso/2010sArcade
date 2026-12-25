@@ -2080,6 +2080,340 @@ ul {
   color: var(--stage-muted);
 }
 
+/* ---------- Account & Cloud Saves Dashboard ---------- */
+
+.account-signin-card {
+  max-width: 680px;
+  padding: clamp(1.5rem, 3vw, 2.2rem);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--paper-card);
+  box-shadow: var(--shadow-paper);
+}
+
+.account-signin-title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.8rem, 3vw, 2.3rem);
+  line-height: 1.06;
+  color: var(--ink);
+}
+
+.account-signin-copy {
+  margin: 0 0 1.45rem;
+  max-width: 58ch;
+  font-size: 0.96rem;
+  line-height: 1.62;
+  color: var(--ink-secondary);
+}
+
+.account-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.account-profile {
+  padding: 1.25rem 1.45rem;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--paper-card);
+  box-shadow: var(--shadow-paper);
+}
+
+.account-profile-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1rem 1.6rem;
+}
+
+.account-profile-item {
+  min-width: 0;
+}
+
+.account-profile-item dt {
+  margin: 0 0 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.account-profile-item dd {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.account-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.account-feedback {
+  padding: 0.85rem 1.15rem;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.account-feedback p {
+  margin: 0;
+}
+
+.account-feedback--error {
+  background: var(--danger-bg);
+  border-color: var(--danger-rule);
+  color: var(--danger);
+}
+
+.account-feedback--success {
+  background: var(--paper-notice);
+  border-color: var(--rule-mid);
+  color: var(--ink);
+}
+
+.account-saves-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.account-save-card {
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--paper-card);
+  box-shadow: var(--shadow-paper);
+  overflow: hidden;
+}
+
+.account-save-head {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.2rem 1.45rem;
+  padding: 1.25rem 1.4rem;
+}
+
+.account-save-media {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--rule-mid);
+  border-radius: 2px;
+  background: var(--paper-tint);
+}
+
+.account-save-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.account-save-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+}
+
+.account-save-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.account-save-title {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.45rem, 2.4vw, 1.85rem);
+  line-height: 1.06;
+  color: var(--ink);
+}
+
+.account-save-title-link {
+  border-bottom: 1px solid transparent;
+  transition: border-color 150ms var(--ease);
+}
+
+.account-save-title-link:hover {
+  border-bottom-color: var(--ink);
+}
+
+.account-save-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  text-align: right;
+  min-width: 0;
+}
+
+.account-meta-label {
+  margin: 0;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.account-meta-value {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.account-open-link {
+  margin-top: 0.25rem;
+  font-size: 0.94rem;
+}
+
+.account-backups {
+  padding: 1.1rem 1.4rem 1.3rem;
+  border-top: 1px solid var(--rule-faint);
+  background: var(--paper-bright);
+}
+
+.account-backups-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.account-backups-title {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.2rem;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.account-backups-count {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.account-backups-note,
+.account-backups-empty {
+  margin: 0 0 0.85rem;
+  max-width: 68ch;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.account-backups-empty {
+  margin-bottom: 0;
+}
+
+.account-backup-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule-faint);
+}
+
+.account-backup-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.7rem 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--rule-faint);
+}
+
+.account-backup-row:last-child {
+  padding-bottom: 0.1rem;
+  border-bottom: 0;
+}
+
+.account-backup-info {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  min-width: 0;
+}
+
+.account-backup-id {
+  font-family: var(--font-body), "IBM Plex Sans", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.account-backup-time {
+  font-size: 0.88rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.account-restore-btn {
+  min-height: 38px;
+  padding: 0.1rem 1.15rem 0;
+  font-size: 0.94rem;
+}
+
+@media (max-width: 780px) {
+  .account-save-head {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 0.9rem 1rem;
+  }
+
+  .account-save-meta {
+    grid-column: 1 / -1;
+    align-items: flex-start;
+    text-align: left;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--rule-faint);
+  }
+}
+
+@media (max-width: 520px) {
+  .account-save-head {
+    grid-template-columns: 1fr;
+    padding: 1.05rem;
+  }
+
+  .account-save-media {
+    max-width: 220px;
+  }
+
+  .account-backups {
+    padding: 1rem 1.05rem 1.15rem;
+  }
+
+  .account-backup-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .account-restore-btn {
+    width: 100%;
+  }
+}
+
 /* ---------- 404 ---------- */
 
 .not-found {

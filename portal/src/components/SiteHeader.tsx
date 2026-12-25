@@ -54,6 +54,7 @@ export function SiteHeader() {
 
   const homeActive = pathname === "/";
   const titlesActive = pathname.startsWith("/game/");
+  const accountActive = pathname === "/account";
 
   return (
     <header className="site-header">
@@ -75,6 +76,13 @@ export function SiteHeader() {
             aria-current={pathname === "/games" ? "page" : undefined}
           >
             Games
+          </Link>
+          <Link
+            href="/account"
+            className={navLinkClass(accountActive)}
+            aria-current={accountActive ? "page" : undefined}
+          >
+            Account
           </Link>
           <div className="titles-menu" ref={titlesRef}>
             <button
@@ -181,6 +189,14 @@ export function SiteHeader() {
               onClick={() => setMobileOpen(false)}
             >
               Games
+            </Link>
+            <Link
+              href="/account"
+              className={navLinkClass(accountActive)}
+              aria-current={accountActive ? "page" : undefined}
+              onClick={() => setMobileOpen(false)}
+            >
+              Account
             </Link>
 
             <p className="mobile-heading">Game pages</p>

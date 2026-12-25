@@ -36,6 +36,8 @@ env/
 *.sqlite
 *.sqlite3
 saves/
+!portal/src/app/api/saves/
+!portal/src/app/api/saves/**
 instance/
 download_assets/
 

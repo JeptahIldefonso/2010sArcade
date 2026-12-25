@@ -29,6 +29,9 @@ export function SiteFooter() {
             <Link href="/games" className="footer-link">
               All games
             </Link>
+            <Link href="/account" className="footer-link">
+              Account &amp; saves
+            </Link>
           </nav>
 
           <nav className="footer-col footer-col--games" aria-label="Games">
