@@ -183,6 +183,10 @@ ul {
   mix-blend-mode: multiply;
 }
 
+.site-shell--playing .paper-fiber-grain {
+  display: none;
+}
+
 .skip-link {
   position: fixed;
   top: 0.75rem;
@@ -1798,6 +1802,9 @@ ul {
 /* ---------- Inline Now Playing Stage (Dark Theatre Frame) ---------- */
 
 .game-stage {
+  position: relative;
+  z-index: 40;
+  isolation: isolate;
   scroll-margin-top: calc(var(--header-height) + 8px);
   padding: 1.25rem 0 1.6rem;
   background: var(--stage-bg);
@@ -1931,6 +1938,7 @@ ul {
   border: 1px solid var(--stage-border);
   border-radius: 4px;
   overflow: hidden;
+  contain: layout paint;
   background: #0d0d0c;
   box-shadow: 0 28px 56px -26px rgba(0, 0, 0, 0.8);
 }
@@ -1956,6 +1964,7 @@ ul {
   min-height: 360px;
   background: #161615;
   overflow: hidden;
+  contain: layout paint;
 }
 
 .stage-shell--theater .stage-viewport {

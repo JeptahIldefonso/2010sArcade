@@ -80,6 +80,7 @@ def build_static_asset_url(path: str, base_url: str | None = None) -> str | None
 
 def _serve_static_asset(rel_path: str) -> Any:
     """Redirect to Cloudflare R2 when configured, otherwise serve read-only from ASSETS_DIR."""
+    g._skip_cookie_slide = True
     try:
         normalized = _normalize_asset_rel_path(rel_path)
     except ValueError:
@@ -90,7 +91,9 @@ def _serve_static_asset(rel_path: str) -> Any:
             qs = request.query_string.decode("utf-8", errors="ignore")
             if qs:
                 remote_url = f"{remote_url}?{qs}"
-        return redirect(remote_url, code=302)
+        response = redirect(remote_url, code=302)
+        response.headers["Cache-Control"] = "public, max-age=86400"
+        return response
     return send_from_directory(ASSETS_DIR, normalized)
 
 app = Flask(__name__, template_folder=TEMPLATES_DIR)
@@ -147,6 +150,8 @@ def _authenticate(*, claim_lease: bool = False) -> tuple[VerifiedSession, str]:
 
 @app.after_request
 def _slide_session_cookie(response: Any) -> Any:
+    if getattr(g, "_skip_cookie_slide", False):
+        return response
     verified = getattr(g, "_arcade_session", None)
     if verified is not None and response.status_code < 400:
         try:
@@ -172,6 +177,7 @@ def _lease_conflict_error(exc: LeaseConflictError) -> tuple[Any, int]:
 
 @app.route("/healthz", methods=["GET"])
 def healthz() -> tuple[Any, int]:
+    g._skip_cookie_slide = True
     return (jsonify({"status": "ok", "game": "social_empires"}), 200)
 
 
@@ -202,16 +208,19 @@ def ruffle() -> Any:
 
 @app.route("/crossdomain.xml")
 def crossdomain() -> Any:
+    g._skip_cookie_slide = True
     return send_from_directory(STUB_DIR, "crossdomain.xml")
 
 
 @app.route("/img/<path:path>")
 def images(path: str) -> Any:
+    g._skip_cookie_slide = True
     return send_from_directory(os.path.join(TEMPLATES_DIR, "img"), path)
 
 
 @app.route("/css/<path:path>")
 def css(path: str) -> Any:
+    g._skip_cookie_slide = True
     return send_from_directory(os.path.join(TEMPLATES_DIR, "css"), path)
 
 
@@ -248,6 +257,7 @@ def static_assets_loader(path: str) -> Any:
     methods=["POST"],
 )
 def track_game_status_response() -> tuple[str, int]:
+    g._skip_cookie_slide = True
     try:
         _authenticate()
     except SessionAuthError as exc:
@@ -303,6 +313,7 @@ def get_player_info_response() -> tuple[Any, int]:
     methods=["POST"],
 )
 def sync_error_track_response() -> tuple[str, int]:
+    g._skip_cookie_slide = True
     try:
         _authenticate()
     except SessionAuthError as exc:
@@ -340,8 +351,9 @@ def command_response() -> tuple[Any, int]:
         with user_lock(active_uid):
             command(active_uid, data)
             if verified.mode == "user":
-                # Validate active tab lease fencing against backing store on write.
-                manager.flush_user(active_uid)
+                # Validate active tab lease fencing against backing store on write
+                # while leaving periodic checkpoint backups to the background flusher.
+                manager.flush_user(active_uid, backup=False)
     except LeaseConflictError as exc:
         return _lease_conflict_error(exc)
 

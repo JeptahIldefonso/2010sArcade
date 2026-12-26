@@ -137,7 +137,7 @@ export function PortalChrome({ initialUserEmail, children }: PortalChromeProps) 
 
   return (
     <PortalContext.Provider value={contextValue}>
-      <div className="site-shell">
+      <div className={launch ? "site-shell site-shell--playing" : "site-shell"}>
         <div className="paper-fiber-grain" aria-hidden="true" />
         <a href="#main" className="skip-link">
           Skip to content

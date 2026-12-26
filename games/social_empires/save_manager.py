@@ -276,6 +276,7 @@ class SaveManager:
         entry: _CloudEntry,
         *,
         raise_on_conflict: bool = True,
+        backup: bool = True,
     ) -> bool:
         if not entry.dirty or self._store is None:
             return False
@@ -287,12 +288,13 @@ class SaveManager:
                 snapshot,
                 lease_id=entry.lease_id,
             )
-            self._store.maybe_backup_save(
-                entry.user_id,
-                self._game_slug,
-                snapshot,
-                is_session_start=False,
-            )
+            if backup:
+                self._store.maybe_backup_save(
+                    entry.user_id,
+                    self._game_slug,
+                    snapshot,
+                    is_session_start=False,
+                )
         except LeaseConflictError:
             with self._meta_lock:
                 cache_key = str(entry.user_id)
@@ -304,7 +306,7 @@ class SaveManager:
         entry.dirty = False
         return True
 
-    def flush_user(self, key: str) -> bool:
+    def flush_user(self, key: str, *, backup: bool = True) -> bool:
         if is_guest_id(key):
             return False
         with self.user_lock(key):
@@ -312,7 +314,7 @@ class SaveManager:
                 entry = self._cloud_cache.get(key)
             if entry is None:
                 return False
-            return self._flush_entry_unlocked(entry, raise_on_conflict=True)
+            return self._flush_entry_unlocked(entry, raise_on_conflict=True, backup=backup)
 
     def flush_all(self) -> int:
         with self._meta_lock:

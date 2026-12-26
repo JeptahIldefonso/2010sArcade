@@ -7,7 +7,6 @@ import sys
 import time
 import uuid
 from pathlib import Path
-from typing import Any
 
 import pytest
 
@@ -19,7 +18,7 @@ for p in (str(SE_DIR), str(CLOUD_SAVE_DIR)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from test_slice1c import (  # noqa: E402
+from test_slice1c import (
     TEST_SECRET_HEX,
     FakeCloudSaveStore,
     _load_initial_village,

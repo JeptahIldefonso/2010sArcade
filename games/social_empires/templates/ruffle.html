@@ -25,6 +25,7 @@
         width: 100%;
         height: 100%;
         background: #161615;
+        contain: layout paint;
       }
       #guest-caution-banner {
         flex: 0 0 auto;
@@ -54,6 +55,7 @@
         max-height: 100%;
         aspect-ratio: 760 / 600;
         overflow: hidden;
+        contain: layout paint;
         background: #161615;
       }
       .stage-clip ruffle-player,
@@ -108,7 +110,7 @@
           letterbox: "on",
           scale: "showAll",
           upgradeToHttps: true,
-          logLevel: "warn",
+          logLevel: "error",
           parameters: {
             spdebug: "notnull",
             staticUrl: staticBase,
