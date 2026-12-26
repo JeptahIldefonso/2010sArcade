@@ -17,7 +17,7 @@
     "maps": [
         {
             "id": 0,
-            "expansions": [13],
+            "expansions": [7, 8, 9, 12, 13, 14, 17, 18, 19],
             "timestamp": 0,
             "coins": 250,
             "xp": 4,

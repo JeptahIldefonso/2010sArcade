@@ -192,6 +192,7 @@ def ruffle() -> Any:
         return _lease_conflict_error(exc)
 
     game_version = os.environ.get("GAME_VERSION", DEFAULT_GAME_VERSION)
+    static_assets_base = os.environ.get("STATIC_ASSETS_BASE_URL", "").strip().rstrip("/")
     with user_lock(active_uid):
         info = save_info(active_uid)
     return render_template(
@@ -202,6 +203,7 @@ def ruffle() -> Any:
         version=version_name,
         GAMEVERSION=game_version,
         RUFFLE_JS_URL=RUFFLE_JS_URL,
+        STATIC_ASSETS_BASE=static_assets_base,
         IS_GUEST=(verified.mode == "guest"),
     )
 

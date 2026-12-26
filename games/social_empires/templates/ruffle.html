@@ -95,7 +95,8 @@
 
         var baseOrigin = window.location.origin;
         var gameBase = baseOrigin + "/games/social_empires";
-        var staticBase = gameBase + "/default01.static.socialpointgames.com/static/socialempires/";
+        var directStaticBase = {{ (STATIC_ASSETS_BASE ~ '/social_empires/') | tojson if STATIC_ASSETS_BASE else '""' }};
+        var staticBase = directStaticBase || (gameBase + "/default01.static.socialpointgames.com/static/socialempires/");
         var dynamicBase = gameBase + "/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/";
         var mainSwfUrl = staticBase + "flash/{{GAMEVERSION}}";
 
