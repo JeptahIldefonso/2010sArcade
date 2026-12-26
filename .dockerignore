@@ -35,6 +35,11 @@ docs
 # Unused game dev/test/build files (keep assets/, config/, mods/, stub/, templates/, villages/)
 packages/cloud-save-py/tests
 games/social_empires/tests
+games/social_wars/tests
+games/farmville_1/tests
+games/empires_and_allies/tests
+games/cityville/CityVille.Arcade.Tests
+scripts
 games/social_empires/tools
 games/social_empires/build
 games/social_empires/distr
