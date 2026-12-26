@@ -1,9 +1,9 @@
 # AGENTS.md — 2010s Arcade Constitution
 
 ## 1. Project & Tech Stack
-- **Name & Goal:** **2010s Arcade** — Public web portal for classic 2010s Flash preservation games deployed on Vercel, supporting **Google Account** cloud saves and **Guest Play** (no login required, unsaved).
+- **Name & Goal:** **2010s Arcade** — Public web portal for classic 2010s Flash preservation games deployed on Railway behind single-origin Caddy (`https://arcade2010s.up.railway.app`), supporting **Google Account** cloud saves and **Guest Play** (no login required, unsaved).
 - **Frontend:** Next.js (App Router, TypeScript) + Ruffle WebAssembly Flash emulator.
-- **Gateway & Assets:** Same-origin reverse proxy (Caddy/Nginx or Cloudflare Tunnel) routing `/` -> Vercel/Next.js and `/games/<slug>/*` -> game containers; static SWFs/sprites offloaded to Cloudflare R2.
+- **Gateway & Assets:** Same-origin reverse proxy (Caddy on Railway / Docker Compose) routing `/` -> Next.js portal and `/games/<slug>/*` -> game containers; static SWFs/sprites offloaded to private Backblaze B2 via an edge-cached Cloudflare Worker proxy (`STATIC_ASSETS_BASE_URL`).
 - **Auth & DB:** Supabase Auth (Google OAuth + asymmetric JWKS) + Supabase PostgreSQL (`user_profiles`, `game_saves`, `game_save_backups`).
 - **Game Backends:** Heterogeneous Dockerized preservation servers (Python/Flask + potential .NET/C# for CityVille); Python servers share `packages/cloud-save-py`.
 

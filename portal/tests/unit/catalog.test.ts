@@ -10,7 +10,8 @@ describe("game catalog", () => {
     expect(new Set(covers).size).toBe(covers.length);
     for (const game of GAME_CATALOG) {
       expect(game.slug).toMatch(/^[a-z0-9][a-z0-9_]*$/);
-      expect(game.cover).toMatch(/^\/games\/[a-z0-9_]+\/cover\.(svg|png|webp|jpg|jpeg)$/);
+      // Covers must stay outside /games/<slug>/* because Caddy routes /games/* to game containers.
+      expect(game.cover).toMatch(/^\/covers\/[a-z0-9_]+\.(svg|png|webp|jpg|jpeg)$/);
       expect(game.title.length).toBeGreaterThan(0);
       expect(game.genres.length).toBeGreaterThanOrEqual(2);
     }

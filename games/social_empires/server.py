@@ -25,6 +25,7 @@ from engine import timestamp_now
 from flask import (
     Flask,
     g,
+    has_request_context,
     jsonify,
     redirect,
     render_template,
@@ -82,6 +83,10 @@ def _serve_static_asset(rel_path: str) -> Any:
         return ("", 400)
     remote_url = build_static_asset_url(normalized)
     if remote_url is not None:
+        if has_request_context() and request.query_string:
+            qs = request.query_string.decode("utf-8", errors="ignore")
+            if qs:
+                remote_url = f"{remote_url}?{qs}"
         return redirect(remote_url, code=302)
     return send_from_directory(ASSETS_DIR, normalized)
 

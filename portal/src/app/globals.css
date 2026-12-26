@@ -1799,17 +1799,27 @@ ul {
 
 .game-stage {
   scroll-margin-top: calc(var(--header-height) + 8px);
-  padding: 1.35rem 0 1.8rem;
+  padding: 1.25rem 0 1.6rem;
   background: var(--stage-bg);
   color: var(--stage-ink);
   border-bottom: 1px solid var(--ink);
   box-shadow: 0 22px 42px -26px rgba(20, 20, 19, 0.7);
 }
 
+.game-stage--theater {
+  padding: 0.9rem 0 1.15rem;
+}
+
 .stage-inner {
   width: min(var(--container), 100%);
   margin: 0 auto;
-  padding: 0 clamp(1.1rem, 3.2vw, 2.4rem);
+  padding: 0 clamp(1rem, 2.8vw, 2.2rem);
+}
+
+.game-stage--theater .stage-inner {
+  width: 100%;
+  max-width: none;
+  padding: 0 clamp(0.6rem, 1.5vw, 1.2rem);
 }
 
 .stage-head {
@@ -1817,8 +1827,8 @@ ul {
   align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.9rem 1rem;
-  margin-bottom: 1rem;
+  gap: 0.75rem 1rem;
+  margin-bottom: 0.9rem;
 }
 
 .stage-heading {
@@ -1826,8 +1836,8 @@ ul {
 }
 
 .stage-kicker {
-  margin: 0 0 0.25rem;
-  font-size: 0.66rem;
+  margin: 0 0 0.2rem;
+  font-size: 0.65rem;
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1838,7 +1848,7 @@ ul {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.55rem 0.85rem;
+  gap: 0.5rem 0.8rem;
 }
 
 .stage-title {
@@ -1846,7 +1856,7 @@ ul {
   font-family: var(--font-display), Georgia, serif;
   font-style: italic;
   font-weight: 400;
-  font-size: 1.9rem;
+  font-size: 1.8rem;
   line-height: 1.05;
   color: var(--stage-ink);
 }
@@ -1857,7 +1867,7 @@ ul {
   padding: 0.22rem 0.62rem;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1891,15 +1901,15 @@ ul {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  min-height: 38px;
-  padding: 0 1rem;
+  min-height: 36px;
+  padding: 0 0.95rem;
   border: 1px solid rgba(245, 243, 237, 0.34);
   border-radius: 999px;
   background: transparent;
   color: var(--stage-ink);
   font-family: var(--font-display), Georgia, serif;
   font-style: italic;
-  font-size: 0.96rem;
+  font-size: 0.95rem;
   line-height: 1;
   white-space: nowrap;
   transition: background-color 150ms var(--ease), border-color 150ms var(--ease),
@@ -1912,25 +1922,209 @@ ul {
   color: var(--ink);
 }
 
-.stage-frame {
-  max-width: 1000px;
+.stage-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 8px;
   border: 1px solid var(--stage-border);
-  border-radius: 2px;
+  border-radius: 4px;
+  overflow: hidden;
   background: #0d0d0c;
-  box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.72);
+  box-shadow: 0 28px 56px -26px rgba(0, 0, 0, 0.8);
+}
+
+.stage-shell--theater {
+  max-width: none;
+}
+
+.stage-shell:fullscreen,
+.stage-shell--fullscreen {
+  max-width: none;
+  width: 100vw;
+  height: 100vh;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.stage-viewport {
+  position: relative;
+  width: 100%;
+  height: min(68vh, 660px);
+  min-height: 360px;
+  background: #161615;
+  overflow: hidden;
+}
+
+.stage-shell--theater .stage-viewport {
+  height: min(78vh, 840px);
+}
+
+.stage-shell:fullscreen .stage-viewport,
+.stage-shell--fullscreen .stage-viewport {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
 }
 
 .stage-iframe {
   display: block;
   width: 100%;
-  max-width: 960px;
-  height: auto;
-  aspect-ratio: 960 / 640;
-  margin: 0 auto;
+  height: 100%;
   border: 0;
-  background: #0d0d0c;
+  background: #161615;
+}
+
+.stage-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: #161615;
+  color: var(--stage-ink);
+  pointer-events: none;
+}
+
+.stage-loading-kicker {
+  margin: 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--stage-muted);
+}
+
+.stage-loading-title {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  font-size: 1.7rem;
+  font-weight: 400;
+}
+
+.stage-loading-bar {
+  position: relative;
+  width: 160px;
+  height: 1px;
+  margin-top: 0.6rem;
+  background: rgba(245, 243, 237, 0.18);
+  overflow: hidden;
+}
+
+.stage-loading-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -45%;
+  width: 45%;
+  background: var(--stage-ink);
+  animation: stage-progress 1.3s ease-in-out infinite;
+}
+
+@keyframes stage-progress {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(325%);
+  }
+}
+
+.stage-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  padding: 0.6rem 0.85rem;
+  background: var(--stage-panel);
+  border-top: 1px solid var(--stage-border);
+}
+
+.stage-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  min-width: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--stage-muted);
+}
+
+.stage-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #d6b25e;
+  flex: 0 0 auto;
+}
+
+.stage-status-dot--live {
+  background: #8fc17d;
+}
+
+.stage-meta-label {
+  color: var(--stage-ink);
+  font-weight: 500;
+}
+
+.stage-meta-sep {
+  opacity: 0.55;
+}
+
+.stage-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.stage-ctrl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 32px;
+  padding: 0 0.72rem;
+  border: 1px solid rgba(245, 243, 237, 0.22);
+  border-radius: 3px;
+  background: rgba(245, 243, 237, 0.04);
+  color: var(--stage-ink);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease),
+    color 140ms var(--ease);
+}
+
+.stage-ctrl:hover {
+  background: rgba(245, 243, 237, 0.14);
+  border-color: rgba(245, 243, 237, 0.46);
+}
+
+.stage-ctrl--active {
+  background: rgba(245, 243, 237, 0.18);
+  border-color: rgba(245, 243, 237, 0.55);
+}
+
+.stage-ctrl--primary {
+  background: var(--stage-ink);
+  border-color: var(--stage-ink);
+  color: var(--ink);
+}
+
+.stage-ctrl--primary:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--ink);
 }
 
 /* ---------- Archival Coal Footer ---------- */
@@ -2655,11 +2849,24 @@ ul {
   }
 
   .stage-title {
-    font-size: 1.6rem;
+    font-size: 1.55rem;
   }
 
-  .stage-frame {
-    padding: 5px;
+  .stage-viewport {
+    height: min(60vh, 480px);
+    min-height: 260px;
+  }
+
+  .stage-controls {
+    padding: 0.55rem 0.65rem;
+  }
+
+  .stage-ctrl {
+    padding: 0 0.58rem;
+  }
+
+  .stage-ctrl-label {
+    display: none;
   }
 }
 

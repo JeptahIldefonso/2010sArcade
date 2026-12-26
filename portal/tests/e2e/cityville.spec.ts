@@ -43,7 +43,7 @@ async function routeGameProxy(context: BrowserContext) {
   await context.route("**/games/cityville/**", async (route) => {
     const req = route.request();
     const url = new URL(req.url());
-    if (url.pathname.startsWith("/api/") || url.pathname.endsWith("/cover.svg")) {
+    if (url.pathname.startsWith("/api/")) {
       await route.continue();
       return;
     }

@@ -1,138 +1,155 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <!-- Meta -->
-        <meta charset="utf-8"/>
-        <!-- Title and Icon -->
-        <title id="pageTitle">Social Empires</title>
-        <link rel="shortcut icon" href="img/icon.gif"/>
-        <link rel="icon" type="image/png" href="img/icon.gif"/>
-        <script src="{{RUFFLE_JS_URL}}"></script>
-        <!--<script src="https://cdn.jsdelivr.net/npm/@ruffle-rs/ruffle/ruffle.js"></script>-->
-    </head>
-    <body style="font-family: 'lucida grande',tahoma,verdana,arial,sans-serif">
-    <center>
-        <!-- SESSION HEADER -->
-        {% if IS_GUEST %}
-        <div id="guest-caution-banner" role="status" aria-live="polite" style="width: 760px; margin-top: 16px; padding: 8px 12px; background: #fff3cd; border: 1px solid #d39e00; color: #533f03; font-size: 10pt;">
-            Playing as Guest — progress will not be saved. Sign in with Google to save your progress to the cloud.
-        </div>
-        {% endif %}
-        <div id="header" style="width: 760px; margin-top: 50px;">
-            <div id="session" style="float: right;">
-                {% if IS_GUEST %}
-                <p style="display:inline">Playing as <b>Guest</b> lvl {{save_info.level}}</p>
-                {% else %}
-                <p style="display:inline">Logged in as <b>{{save_info.name}}</b> lvl {{save_info.level}} (<a href="/">logout</a>)</p>
-                {% endif %}
-            </div>
-        </div>
-        <br>
-        <!-- GAME BAR -->
-        <div id="gameBar" style="margin-top: 15px;">
-            <!-- GAME BAR TOP -->
-            <div id="gamebar_top" style="width: 760px; height: 90px;">
-                <div style="float: left; margin-left:155px; padding: 4px; font-size: 10pt">
-                    <!-- VERSION -->
-                    <br><br><br>
-                    <p style="display: inline">{{ version }}</p>
-                </div>
-            </div>
-            <!-- GAME BAR BUTTONS -->
-            <div id="gamebar_buttons" style="width: 760px;">
-                &nbsp;
-                <a class="gameBarButton" href="#"><div><img src="img/gift.png">Free Gifts</div></a>
-                <a class="gameBarButton gameBarButtonSelected" href="#"><div><img>Play</div></a>
-                <a class="gameBarButton" href="#"><div><img src="img/cash.png">Get Cash</div></a>
-                <a class="gameBarButton" href="https://discord.gg/zW5gSbQJBw" target="_blank"><div><img src="img/discord.png">Discord</div></a>
-                <a class="gameBarButton" href="https://github.com/AcidCaos/socialemperors#readme" target="_blank"><div><img src="img/github.png">GitHub</div></a>
-            </div>
-            <style>
-                #gameBar {
-                    text-align: left;
-                    width: 760px;
-                    margin-bottom: 0px;
-                    padding: 0px;
-                    background-color:rgb(137, 187, 15);
-                    background-image: url('img/Gamebar_byTrevo.png');
-                    background-repeat: no-repeat;
-                    background-size: contain;
-                    border-bottom: solid #6e5335 3px;
-                }
-                .gameBarButton {
-                    display: inline-block;
-                    height: 19px;
-                    color: black;
-                    border: solid 1.5px;
-                    border-color: #9e7747;
-                    background-color:rgb(255, 245, 131);
-                    border-top-left-radius: 5px;
-                    border-top-right-radius: 5px;
-                    cursor: pointer;
-                    text-decoration: none;
-                    font-size: 11pt;
-                    padding: 2px 3px 1px 3px; 
-                }
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title id="pageTitle">Social Empires</title>
+    <script src="{{RUFFLE_JS_URL}}"></script>
+    <style>
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #161615;
+        color: #f5f3ed;
+        font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+      }
+      .shell {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        background: #161615;
+      }
+      #guest-caution-banner {
+        flex: 0 0 auto;
+        padding: 6px 12px;
+        background: #272213;
+        border-bottom: 1px solid #6b5520;
+        color: #f6e7bd;
+        font-size: 12px;
+        line-height: 1.35;
+        text-align: center;
+      }
+      #ruffle {
+        position: relative;
+        flex: 1 1 auto;
+        width: 100%;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #161615;
+        overflow: hidden;
+      }
+      #ruffle ruffle-player,
+      #ruffle ruffle-embed,
+      #ruffle ruffle-object {
+        display: block;
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      {% if IS_GUEST %}
+      <div id="guest-caution-banner" role="status" aria-live="polite">
+        Playing as Guest — progress will not be saved. Sign in with Google to save your progress to the cloud.
+      </div>
+      {% endif %}
+      <div id="ruffle" aria-label="Social Empires Flash player"></div>
+    </div>
+    <script>
+      (function () {
+        var container = document.getElementById("ruffle");
+        if (!window.RufflePlayer || typeof window.RufflePlayer.newest !== "function") {
+          container.textContent = "Failed to initialize Ruffle WebAssembly player.";
+          return;
+        }
 
-                .gameBarButtonSelected {
-                    background-color:rgb(233, 221, 81);
-                }
+        var ruffle = window.RufflePlayer.newest();
+        var player = ruffle.createPlayer();
+        player.style.width = "100%";
+        player.style.height = "100%";
+        player.style.backgroundColor = "#161615";
+        container.appendChild(player);
 
-                .gameBarButton img {
-                    height: 17px;
-                    padding-right: 3px;
-                    vertical-align: middle;
-                }
+        var baseOrigin = window.location.origin;
+        var gameBase = baseOrigin + "/games/social_empires";
+        var staticBase = gameBase + "/default01.static.socialpointgames.com/static/socialempires/";
+        var dynamicBase = gameBase + "/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/";
+        var mainSwfUrl = staticBase + "flash/{{GAMEVERSION}}";
+        var loaderSwfUrl = staticBase + "flash/SELoader.swf?swftoload=" + encodeURIComponent(mainSwfUrl);
 
-                .gameBarButton:hover {
-                    background-color:rgb(250, 237, 90);
-                    text-decoration: none;
-                }
+        var flashvars = [
+          "spdebug=notnull",
+          "staticUrl=" + encodeURIComponent(staticBase),
+          "dynamicUrl=" + encodeURIComponent(dynamicBase),
+          "skiphash12341=notnull",
+          "fb_sig_user={{save_info.userid}}",
+          "user_key=session",
+          "language=en",
+          "accessToken=session",
+          "sex=m",
+          "lastLoggedIn=1349266517",
+          "dailyBonus=0",
+          "friendsInfo=[]",
+          "serverTime={{serverTime}}",
+          "forceSyncError=1",
+          "forceAttackReload=0",
+          "forceQuestReload=0"
+        ].join("&");
 
-                .gameBarButtonSelected:hover {
-                    background-color:rgb(223, 212, 82);
-                }
+        player.load({
+          url: loaderSwfUrl,
+          backgroundColor: "#161615",
+          allowScriptAccess: false,
+          autoplay: "on",
+          unmuteOverlay: "hidden",
+          splashScreen: false,
+          letterbox: "on",
+          scale: "showAll",
+          upgradeToHttps: true,
+          parameters: flashvars
+        });
 
-            </style>
-        </div>
-        <!-- EMBED GAME -->
-        <object>
-            <div id='ruffle'></div>
-            <script>
-                var ruffle = window.RufflePlayer.newest(),
-                player = Object.assign(document.getElementById("ruffle").appendChild(ruffle.createPlayer()), {
-                    width: 760,
-                    height: 600,
-                    style: 'width: 760px; height: 600px; background-color: #669C2C;',
-                });
-                var baseOrigin = window.location.origin;
-                var gameBase = baseOrigin + "/games/social_empires";
-                player.load({ // https://ruffle.rs/js-docs/master/interfaces/URLLoadOptions.html
-                    url: gameBase + "/default01.static.socialpointgames.com/static/socialempires/flash/SELoader.swf?swftoload=" + gameBase + "/default01.static.socialpointgames.com/static/socialempires/flash/{{GAMEVERSION}}",
-                    backgroundColor: "#669C2C",
-                    allowScriptAccess: false,
-                    autoplay: true,
-                    upgradeToHttps: true,
-                    parameters: '\
-                        spdebug=notnull&brk=0\
-                        &staticUrl=' + gameBase + '/default01.static.socialpointgames.com/static/socialempires/&brk=0\
-                        &dynamicUrl=' + gameBase + '/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/&brk=0\
-                        &skiphash12341=notnull&brk=0\
-                        &fb_sig_user={{save_info.userid}}&brk=0\
-                        &user_key=session&brk=0\
-                        &language=en&brk=0\
-                        &accessToken=session&brk=0\
-                        &sex=m&brk=0\
-                        &lastLoggedIn=1349266517&brk=0\
-                        &dailyBonus=0&brk=0\
-                        &friendsInfo=[]&brk=0\
-                        &serverTime={{serverTime}}&brk=0\
-                        &forceSyncError=1&brk=0\
-                        &forceAttackReload=0&brk=0\
-                        &forceQuestReload=0&brk=0'
-                });
-            </script>
-        </object>
-    </center>
-    </body>
+        window.addEventListener("message", function (event) {
+          if (event.origin !== window.location.origin) return;
+          var data = event.data;
+          if (!data || typeof data !== "object") return;
+          if (data.type === "arcade:mute") {
+            try {
+              player.volume = data.muted ? 0 : 1;
+            } catch (_) {
+              // Ignore if Ruffle player hasn't exposed volume yet.
+            }
+          } else if (data.type === "arcade:fullscreen") {
+            try {
+              if (typeof player.enterFullscreen === "function") {
+                player.enterFullscreen();
+              }
+            } catch (_) {
+              // Parent stage handles fullscreen when available.
+            }
+          }
+        });
+
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "arcade:ready", slug: "social_empires" }, window.location.origin);
+          }
+        } catch (_) {
+          // Ignore cross-frame messaging errors.
+        }
+      })();
+    </script>
+  </body>
 </html>

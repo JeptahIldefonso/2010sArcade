@@ -74,6 +74,18 @@ def test_static_route_redirects_to_r2_prefix_when_configured(
     assert resp.status_code == 302
     assert resp.headers["Location"] == "https://assets.example.com/social_empires/swf/example.swf"
 
+    # Query strings (e.g. SELoader.swf?swftoload=...) must survive the 302 redirect.
+    loader_resp = client.get(
+        "/default01.static.socialpointgames.com/static/socialempires/flash/SELoader.swf"
+        "?swftoload=https://arcade.example.com/games/social_empires/flash/Main.swf",
+        follow_redirects=False,
+    )
+    assert loader_resp.status_code == 302
+    assert loader_resp.headers["Location"] == (
+        "https://assets.example.com/social_empires/flash/SELoader.swf"
+        "?swftoload=https://arcade.example.com/games/social_empires/flash/Main.swf"
+    )
+
     # Legacy compatibility SWF aliases also redirect under /social_empires/ when R2 is enabled.
     for alias, target in (
         ("05122012_projectiles.swf", "swf/20130417_projectiles.swf"),

@@ -30,7 +30,7 @@ export const GAME_CATALOG: readonly GameEntry[] = [
     backend: "JSON POST game server",
     saveModes: "Google cloud saves + ephemeral Guest sessions",
     statusDetail: "Playable now through the same-origin game runtime.",
-    cover: "/games/social_empires/cover.svg",
+    cover: "/covers/social_empires.svg",
     coverAlt: "Original illustration of a sunny medieval village and castle on green hills.",
   },
   {
@@ -47,7 +47,7 @@ export const GAME_CATALOG: readonly GameEntry[] = [
     saveModes: "Google cloud saves + ephemeral Guest sessions",
     statusDetail:
       "Playable now through the same-origin game runtime. Note: upstream Ruffle #24594 sprite-SWF loading must be re-verified once the 470 MB asset bundle is uploaded to R2.",
-    cover: "/games/social_wars/cover.svg",
+    cover: "/covers/social_wars.svg",
     coverAlt: "Original illustration of a futuristic base and dropship on an alien coast.",
   },
   {
@@ -64,7 +64,7 @@ export const GAME_CATALOG: readonly GameEntry[] = [
     saveModes: "Google cloud saves + ephemeral Guest sessions",
     statusDetail:
       "Playable now through the same-origin game runtime. Note: R2 static assets (SWF/XML/sprites) and the upstream 9-slice Ruffle build (ruffle-rs/ruffle#23681) must be uploaded before live browser playback.",
-    cover: "/games/empires_and_allies/cover.svg",
+    cover: "/covers/empires_and_allies.svg",
     coverAlt: "Original illustration of a coastal military scene with a destroyer and jets at dawn.",
   },
   {
@@ -81,7 +81,7 @@ export const GAME_CATALOG: readonly GameEntry[] = [
     saveModes: "Google cloud saves + ephemeral Guest sessions",
     statusDetail:
       "Playable now through the same-origin game runtime. Note: the 17.81 GiB archive.org WARC bundle exceeds R2's 10 GB free tier and must be pruned or mounted read-only before live asset playback.",
-    cover: "/games/farmville_1/cover.svg",
+    cover: "/covers/farmville_1.svg",
     coverAlt: "Original illustration of a red barn, wheat fields, and tractor under a blue summer sky.",
   },
   {
@@ -98,7 +98,7 @@ export const GAME_CATALOG: readonly GameEntry[] = [
     saveModes: "Google cloud saves + ephemeral Guest sessions",
     statusDetail:
       "Playable now through the same-origin .NET 10 runtime. Note: copyrighted Zynga assets (Game_rev2013.swf, XMLs, assets/) must be uploaded to R2, and upstream Ruffle #22848 UI offsets remain open.",
-    cover: "/games/cityville/cover.svg",
+    cover: "/covers/cityville.svg",
     coverAlt: "Original illustration of a cheerful downtown skyline at dusk with a water tower and ferris wheel.",
   },
 ] as const;

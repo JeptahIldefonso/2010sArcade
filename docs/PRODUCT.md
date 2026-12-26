@@ -12,7 +12,7 @@ Primary users are players revisiting classic 2010s Flash social and strategy gam
 
 ## Product Purpose
 
-**2010s Arcade** is a public web preservation portal deployed on Vercel that runs classic 2010s Flash games via self-hosted WebAssembly Ruffle inside a same-origin reverse proxy, offering zero-friction ephemeral **Guest Play** and persistent **Google Account** cloud saves backed by Supabase PostgreSQL.
+**2010s Arcade** is a public web preservation portal deployed behind a single-origin Caddy reverse proxy (Railway) that runs classic 2010s Flash games via self-hosted WebAssembly Ruffle, offering zero-friction ephemeral **Guest Play** and persistent **Google Account** cloud saves backed by Supabase PostgreSQL.
 
 ## Positioning
 
