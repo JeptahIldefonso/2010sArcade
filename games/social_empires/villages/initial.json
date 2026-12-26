@@ -5,7 +5,7 @@
         "name": "Emperor",
         "pic": "",
         "cash": 0,
-        "completed_tutorial": 0,
+        "completed_tutorial": 1,
         "default_map": 0,
         "map_names": ["My Empire"],
         "map_sizes": [0],

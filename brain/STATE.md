@@ -82,6 +82,6 @@
 
 ## Active Risks & Known Quirks
 - **Ruffle AMF (`#24697`, `#22965`):** Mitigated by `normalize_ruffle_amf` shim.
-- **Ruffle Hit-Testing (SE tutorial step 2/7):** Re-test on non-tutorial village in Slice 1C/2.
+- **Ruffle Hit-Testing (SE tutorial step 2/7 & 4/7):** Confirmed live that the tutorial spotlight mask shifts and blocks clicks; mitigated by setting `"completed_tutorial": 1` in `games/social_empires/villages/initial.json` so players land directly in the playable village.
 - **Take-Two IP / DMCA:** Copyrighted `.swf`/sprite hosting risk.
 - **Free-Tier Idle Policies:** Supabase Free pauses after 7 days idle; Oracle Always Free reclaims idle VMs.
