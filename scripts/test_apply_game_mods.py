@@ -108,8 +108,6 @@ def test_invalid_patch_path_and_malformed_ops_fail_fast() -> None:
         "SW_soldiers.json",
         "sw_soldiers.json",
         "SE_SW.json",
-        "CashWonder_Mod.json",
-        "Master_Builder_Mod3.0.json",
         "mod_troll_civilization.json",
         "troll_civilization.save.json",
         "mod_extremedragons.json",
@@ -268,3 +266,175 @@ def test_social_wars_in_memory_r2_config_fallback_and_failure(
 
     assert fallback_mod.get_game_config()["items"] == []
     assert not empty_cfg.exists()
+
+
+def test_sprite_filtering_and_cash_wonder_instant_override(tmp_path: Path) -> None:
+    patcher = _load_patcher()
+    base_cfg = tmp_path / "game_config_20120826.json"
+    base_cfg.write_text(
+        json.dumps(
+            {
+                "items": [
+                    {"id": "1299", "name": "Cash Wonder", "cost": "50", "cost_type": "c", "collect": "1", "collect_type": "c", "activation": "86400", "img_name": "1299_cash_wonder", "subcat_functional": "139"}
+                ],
+                "levels": [],
+                "missions": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    mods_dir = tmp_path / "mods"
+    mods_dir.mkdir()
+    sprites_dir = tmp_path / "sprites"
+    sprites_dir.mkdir()
+    (sprites_dir / "1299_cash_wonder.swf").write_bytes(b"FWS")
+    (sprites_dir / "100_existing.SWF").write_bytes(b"FWS")
+
+    (mods_dir / "mixed_pack.json").write_text(
+        json.dumps(
+            [
+                {"op": "add", "path": "/items/-", "value": {"id": "100", "name": "Present", "img_name": "100_existing", "subcat_functional": "1"}},
+                {"op": "add", "path": "/items/-", "value": {"id": "101", "name": "Missing", "img_name": "101_missing", "subcat_functional": "1"}},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    (mods_dir / "CashWonder_Mod.json").write_text(
+        json.dumps(
+            [
+                {
+                    "op": "add",
+                    "path": "/items/-",
+                    "value": {
+                        "id": "1299",
+                        "name": "Cash Wonder",
+                        "cost": "5",
+                        "cost_type": "c",
+                        "collect": "1000",
+                        "collect_type": "c",
+                        "activation": "30",
+                        "min_level": "1",
+                        "img_name": "1299_cash_wonder",
+                        "subcat_functional": "139",
+                    },
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    out_path = tmp_path / "patched.json"
+    report = patcher.build_patched_config(
+        game="social_empires",
+        base_config_path=base_cfg,
+        mods_dir=mods_dir,
+        output_path=out_path,
+        mod_names=["mixed_pack.json", "CashWonder_Mod.json"],
+        sprites_dir=sprites_dir,
+        cash_wonder_instant=True,
+    )
+
+    assert report["skipped_missing_sprites"] == 1
+    assert report["duplicates_removed"] == 1
+    written = json.loads(out_path.read_text(encoding="utf-8"))
+    by_id = {i["id"]: i for i in written["items"]}
+    assert "100" in by_id
+    assert "101" not in by_id
+    assert by_id["1299"]["cost"] == "100"
+    assert by_id["1299"]["cost_type"] == "g"
+    assert by_id["1299"]["activation"] == "5"
+    assert by_id["1299"]["collect"] == "1000"
+    assert by_id["1299"]["collect_type"] == "c"
+    assert by_id["1299"]["min_level"] == "1"
+
+
+def test_stage_sw_quest_maps_validates_and_writes_minified(tmp_path: Path) -> None:
+    patcher = _load_patcher()
+    mods_dir = tmp_path / "sw_mods"
+    mods_dir.mkdir()
+    out_dir = tmp_path / "staged"
+
+    valid_quest = {
+        "playerInfo": {"pid": "100000001", "name": "Mission"},
+        "maps": [{"oil": 100, "steel": 200, "items": {"1": [1, 0, 0]}}],
+        "privateState": {},
+        "version": "1.5.4",
+    }
+    (mods_dir / "100000001.json").write_text(json.dumps(valid_quest), encoding="utf-8")
+    (mods_dir / "no_hiring_needed.json").write_text("[]", encoding="utf-8")
+    invalid_quest = {
+        "playerInfo": {"pid": "100000002", "name": "BadSE"},
+        "maps": [{"stone": 10, "food": 20, "items": []}],
+        "privateState": {},
+    }
+    (mods_dir / "100000002.json").write_text(json.dumps(invalid_quest), encoding="utf-8")
+
+    report = patcher.stage_quest_maps(
+        game="social_wars",
+        mods_dir=mods_dir,
+        output_dir=out_dir,
+    )
+    assert report["staged"] == ["100000001.json"]
+    assert report["skipped_invalid"] == ["100000002.json"]
+    staged_file = out_dir / "social_wars" / "villages" / "quest" / "100000001.json"
+    assert staged_file.is_file()
+    assert json.loads(staged_file.read_text(encoding="utf-8"))["playerInfo"]["pid"] == "100000001"
+    assert not (out_dir / "social_wars" / "villages" / "quest" / "100000002.json").exists()
+
+
+def test_social_wars_in_memory_remote_quest_loader(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sw_dir = REPO_ROOT / "games" / "social_wars"
+    cloud_dir = REPO_ROOT / "packages" / "cloud-save-py"
+    for p in (str(sw_dir), str(cloud_dir)):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+
+    import sessions as sw_sessions  # type: ignore[import-not-found]
+
+    empty_quests = tmp_path / "missing_quests"
+    monkeypatch.setattr(sw_sessions, "QUESTS_DIR", str(empty_quests))
+    monkeypatch.setattr(sw_sessions, "__quests", {})
+    monkeypatch.setattr(sw_sessions, "__missing_quests", set())
+    monkeypatch.setenv("STATIC_ASSETS_BASE_URL", "https://assets.example.test/")
+
+    quest_payload = {
+        "playerInfo": {"pid": "100000001", "name": "Mission"},
+        "maps": [{"oil": 500, "steel": 300, "items": {"1": [10, 0, 0]}}],
+        "privateState": {},
+        "version": "1.5.4",
+    }
+    captured_urls: list[str] = []
+    captured_agents: list[str] = []
+
+    def fake_urlopen(req: Any, timeout: float = 0) -> _FakeHttpResponse:
+        url = req.full_url if hasattr(req, "full_url") else str(req)
+        captured_urls.append(url)
+        captured_agents.append(req.get_header("User-agent") or "")
+        assert timeout > 0
+        if url.endswith("/100000001.json"):
+            return _FakeHttpResponse(json.dumps(quest_payload).encode("utf-8"))
+        raise urllib.error.HTTPError(url, 404, "Not Found", None, None)  # type: ignore[arg-type]
+
+    with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+        assert sw_sessions.neighbor_session("not-a-quest") is None
+        assert sw_sessions.neighbor_session("999999999") is None
+        assert captured_urls == []
+
+        loaded = sw_sessions.neighbor_session("100000001")
+        assert loaded is not None
+        assert loaded["playerInfo"]["pid"] == "100000001"
+        assert captured_urls == ["https://assets.example.test/social_wars/villages/quest/100000001.json"]
+        assert captured_agents == ["2010s-arcade-backend/1.0"]
+
+        # Second call hits memory cache (no second HTTP call)
+        assert sw_sessions.neighbor_session("100000001") is loaded
+        assert len(captured_urls) == 1
+
+        # Missing quest negative-caches 404 (no repeated HTTP calls)
+        assert sw_sessions.neighbor_session("100000099") is None
+        assert sw_sessions.neighbor_session("100000099") is None
+        assert len(captured_urls) == 2
+
+    assert not empty_quests.exists()
