@@ -132,3 +132,127 @@ def test_ruffle_template_suppresses_warn_log_spam_and_contains_stage() -> None:
     assert 'logLevel: "error"' in html
     assert 'logLevel: "warn"' not in html
     assert "contain: layout paint;" in html
+
+
+def test_quest_map_route_returns_clean_404_and_200_without_double_tuple(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setenv("APP_SECRET_KEY", TEST_SECRET_HEX)
+    import quests
+    import server
+
+    monkeypatch.setattr(quests, "QUESTS_DIR", str(tmp_path))
+    client = server.app.test_client()
+    _gid, token = _make_guest_cookie()
+    client.set_cookie("arcade_session", token)
+
+    missing = client.post(
+        "/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/get_player_info.php",
+        data={"user": "10000099", "user_key": "session", "language": "en", "client_id": "1"},
+    )
+    assert missing.status_code == 404
+
+    traversal = client.post(
+        "/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/get_player_info.php",
+        data={"user": "100000/../secret", "user_key": "session", "language": "en", "client_id": "1"},
+    )
+    assert traversal.status_code == 404
+
+    quest_payload = {"result": "ok", "map": {"id": 10000001}}
+    (tmp_path / "10000001.json").write_text(json.dumps(quest_payload), encoding="utf-8")
+    found = client.post(
+        "/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/get_player_info.php",
+        data={"user": "10000001", "user_key": "session", "language": "en", "client_id": "1"},
+    )
+    assert found.status_code == 200
+    assert found.get_json() == quest_payload
+
+
+def test_get_game_config_serves_cached_bytes_with_etag_and_304(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("APP_SECRET_KEY", TEST_SECRET_HEX)
+    import server
+
+    client = server.app.test_client()
+    _gid, token = _make_guest_cookie()
+    client.set_cookie("arcade_session", token)
+
+    first = client.get(
+        "/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/get_game_config.php"
+    )
+    assert first.status_code == 200
+    etag = first.headers.get("ETag")
+    assert etag
+    assert "max-age=" in first.headers.get("Cache-Control", "")
+    assert isinstance(first.get_json(), dict)
+
+    second = client.get(
+        "/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/get_game_config.php",
+        headers={"If-None-Match": etag},
+    )
+    assert second.status_code == 304
+    assert second.data == b""
+
+
+def test_save_manager_flush_user_supports_zero_copy_snapshot(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import copy
+
+    from save_manager import SaveManager
+
+    store = FakeCloudSaveStore()
+    initial = _load_initial_village()
+    manager = SaveManager(
+        store=store,
+        initial_village=initial,
+        game_slug="social_empires",
+        max_users=16,
+        flush_interval_s=60.0,
+        guest_ttl_s=60.0,
+        start_flusher=False,
+    )
+    user_a = uuid.uuid4()
+    lease_1 = uuid.uuid4()
+    manager.open_user_session(user_a, lease_1)
+    with manager.user_lock(str(user_a)):
+        save = manager.get_session(str(user_a))
+        assert save is not None
+        save["maps"][0]["coins"] += 50
+        manager.mark_dirty(str(user_a))
+
+    deepcopy_calls = 0
+    real_deepcopy = copy.deepcopy
+
+    def counting_deepcopy(obj: Any, memo: Any = None) -> Any:
+        nonlocal deepcopy_calls
+        deepcopy_calls += 1
+        return real_deepcopy(obj, memo)
+
+    monkeypatch.setattr(copy, "deepcopy", counting_deepcopy)
+    assert manager.flush_user(str(user_a), backup=False, copy_snapshot=False) is True
+    assert deepcopy_calls == 0
+    assert store.saves[(user_a, "social_empires")]["maps"][0]["coins"] == (
+        initial["maps"][0]["coins"] + 50
+    )
+    manager.shutdown()
+
+
+def test_start_python_games_threads_and_autocommit_and_cached_neighbors() -> None:
+    import re
+
+    import sessions
+
+    supervisor_src = (REPO_ROOT / "games" / "start_python_games.py").read_text(encoding="utf-8")
+    match = re.search(r'env\.get\("GUNICORN_THREADS",\s*"(\d+)"\)', supervisor_src)
+    assert match is not None
+    assert int(match.group(1)) >= 12
+
+    server_src = (SE_DIR / "server.py").read_text(encoding="utf-8")
+    assert "autocommit=True" in server_src
+
+    n1 = sessions.neighbors("guest_a")
+    n2 = sessions.neighbors("guest_b")
+    assert n1 is n2
