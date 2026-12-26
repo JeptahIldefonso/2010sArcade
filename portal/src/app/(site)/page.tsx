@@ -24,7 +24,9 @@ export default function HomePage() {
                 </h2>
               </div>
               <p className="section-sub">
-                {PLAYABLE_SLUGS.length} title playable now, {preservationCount} more in preservation.
+                {preservationCount > 0
+                  ? `${PLAYABLE_SLUGS.length} ${PLAYABLE_SLUGS.length === 1 ? "title" : "titles"} playable now, ${preservationCount} more in preservation.`
+                  : `${PLAYABLE_SLUGS.length} ${PLAYABLE_SLUGS.length === 1 ? "title" : "titles"} playable now on 2010s Arcade.`}
               </p>
             </div>
             <Link href="/games" className="text-link">

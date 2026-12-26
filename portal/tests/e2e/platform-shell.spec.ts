@@ -5,7 +5,6 @@ const GAME_TITLES = [
   "Social Wars",
   "Empires & Allies",
   "FarmVille 1",
-  "CityVille",
 ] as const;
 
 function titlePattern(title: string): RegExp {
@@ -40,8 +39,8 @@ test.describe("2010s Arcade — platform shell and game pages", () => {
       await expect(footer.getByRole("link", { name: titlePattern(title) })).toBeVisible();
     }
 
-    await expect(page.locator(".game-card")).toHaveCount(5);
-    await expect(page.locator(".game-card[data-status='playable']")).toHaveCount(5);
+    await expect(page.locator(".game-card")).toHaveCount(4);
+    await expect(page.locator(".game-card[data-status='playable']")).toHaveCount(4);
     await expect(page.locator(".game-card[data-status='playable']").nth(0)).toContainText(
       "Social Empires",
     );
@@ -53,9 +52,6 @@ test.describe("2010s Arcade — platform shell and game pages", () => {
     );
     await expect(page.locator(".game-card[data-status='playable']").nth(3)).toContainText(
       "FarmVille 1",
-    );
-    await expect(page.locator(".game-card[data-status='playable']").nth(4)).toContainText(
-      "CityVille",
     );
 
     await expect(
@@ -74,15 +70,14 @@ test.describe("2010s Arcade — platform shell and game pages", () => {
 
     await expect(page).toHaveURL(/\/games$/);
     await expect(page.getByRole("heading", { level: 1, name: "Games" })).toBeVisible();
-    await expect(page.locator(".game-card")).toHaveCount(5);
+    await expect(page.locator(".game-card")).toHaveCount(4);
 
     await page.getByRole("button", { name: "Playable now" }).click();
-    await expect(page.locator(".game-card")).toHaveCount(5);
-    await expect(page.locator(".game-card").nth(0)).toContainText("CityVille");
-    await expect(page.locator(".game-card").nth(1)).toContainText("Empires & Allies");
-    await expect(page.locator(".game-card").nth(2)).toContainText("FarmVille 1");
-    await expect(page.locator(".game-card").nth(3)).toContainText("Social Empires");
-    await expect(page.locator(".game-card").nth(4)).toContainText("Social Wars");
+    await expect(page.locator(".game-card")).toHaveCount(4);
+    await expect(page.locator(".game-card").nth(0)).toContainText("Empires & Allies");
+    await expect(page.locator(".game-card").nth(1)).toContainText("FarmVille 1");
+    await expect(page.locator(".game-card").nth(2)).toContainText("Social Empires");
+    await expect(page.locator(".game-card").nth(3)).toContainText("Social Wars");
 
     await page.getByRole("button", { name: "All", exact: true }).click();
     await page.getByLabel("Search games").fill("farm");
@@ -93,10 +88,10 @@ test.describe("2010s Arcade — platform shell and game pages", () => {
     await expect(page.locator(".game-card")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: /No games match/i })).toBeVisible();
     await page.getByRole("button", { name: /Clear filters/i }).click();
-    await expect(page.locator(".game-card")).toHaveCount(5);
+    await expect(page.locator(".game-card")).toHaveCount(4);
 
     await page.getByLabel("Sort games").selectOption("az");
-    await expect(page.locator(".game-card").first()).toContainText("CityVille");
+    await expect(page.locator(".game-card").first()).toContainText("Empires & Allies");
   });
 
   test("Social Empires module page launches Guest play in the portal stage", async ({ page }) => {
@@ -155,11 +150,10 @@ test.describe("2010s Arcade — platform shell and game pages", () => {
     expect(grainDisplayAfter).not.toBe("none");
   });
 
-  test("CityVille module page is playable and unknown slugs show 404", async ({ page }) => {
+  test("hidden CityVille route and unknown slugs show 404", async ({ page }) => {
     await page.goto("/game/cityville");
-    await expect(page.getByRole("heading", { level: 1, name: "CityVille" })).toBeVisible();
-    await expect(page.getByText("Playable now").first()).toBeVisible();
-    await expect(page.getByRole("button", { name: "Play as Guest" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Game not found" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Back to all games/i })).toBeVisible();
 
     await page.goto("/game/not-a-real-game");
     await expect(page.getByRole("heading", { name: "Game not found" })).toBeVisible();

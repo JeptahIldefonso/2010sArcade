@@ -24,7 +24,6 @@ export function GameCard({ game, className }: GameCardProps) {
             alt={game.coverAlt}
             width={1280}
             height={720}
-            loading="lazy"
             decoding="async"
             className="game-card-cover"
           />

@@ -54,8 +54,7 @@ export function SiteFooter() {
           </p>
           <p className="footer-legal">
             2010s Arcade is an independent preservation project. Original game names and artwork
-            belong to their respective owners. Archive covers are original illustrations, not
-            in-game screenshots.
+            belong to their respective owners.
           </p>
         </div>
       </div>

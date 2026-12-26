@@ -1,14 +1,12 @@
 import crypto from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
 import path from "node:path";
-import { expect, test, type APIRequestContext, type BrowserContext } from "@playwright/test";
+import { expect, test, type APIRequestContext } from "@playwright/test";
 
 const SECRET_HEX = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 const CV_PORT = 5061;
 const CV_BASE = `http://127.0.0.1:${CV_PORT}`;
 const GATEWAY_PATH = "/flashservices/gateway.php";
-const GUEST_BANNER_TEXT =
-  "Playing as Guest — progress will not be saved. Sign in with Google to save your progress to the cloud.";
 
 function signUserCookie(userId: string, leaseId: string): string {
   const payload = {
@@ -37,21 +35,6 @@ async function waitForHealth(request: APIRequestContext, url: string, timeoutMs 
     await new Promise((r) => setTimeout(r, 250));
   }
   throw new Error(`Timed out waiting for ${url}`);
-}
-
-async function routeGameProxy(context: BrowserContext) {
-  await context.route("**/games/cityville/**", async (route) => {
-    const req = route.request();
-    const url = new URL(req.url());
-    if (url.pathname.startsWith("/api/")) {
-      await route.continue();
-      return;
-    }
-    const upstreamPath = url.pathname.replace(/^\/games\/cityville/, "") || "/";
-    const upstreamUrl = `${CV_BASE}${upstreamPath}${url.search}`;
-    const response = await route.fetch({ url: upstreamUrl });
-    await route.fulfill({ response });
-  });
 }
 
 test.describe("2010s Arcade — Slice 4A CityVille (.NET 10) E2E", () => {
@@ -84,32 +67,29 @@ test.describe("2010s Arcade — Slice 4A CityVille (.NET 10) E2E", () => {
     cvProcess = null;
   });
 
-  test("/game/cityville shows Playable now, launches /games/cityville/, normalizes Ruffle #22965 list, and Guest writes zero DB rows", async ({
+  test("CityVille backend guest launch normalizes Ruffle #22965 list and writes zero DB rows while portal hides /game/cityville", async ({
     page,
-    context,
     request,
   }) => {
-    await routeGameProxy(context);
     await page.goto("/game/cityville");
+    await expect(page.getByRole("heading", { name: "Game not found" })).toBeVisible();
 
-    await expect(page.getByRole("heading", { level: 1, name: "CityVille" })).toBeVisible();
-    await expect(page.getByText("Playable now").first()).toBeVisible();
+    const launchRes = await request.post("/api/games/cityville/launch", {
+      headers: { "content-type": "application/json" },
+      data: { mode: "guest" },
+    });
+    expect(launchRes.status()).toBe(200);
+    const launchJson = await launchRes.json();
+    expect(launchJson.mode).toBe("guest");
+    expect(launchJson.launchUrl).toBe("/games/cityville/");
 
-    const playGuest = page.getByRole("button", { name: "Play as Guest" });
-    await expect(playGuest).toBeVisible();
-    await playGuest.click();
-
-    await expect(page.getByTestId("guest-caution-banner")).toContainText(GUEST_BANNER_TEXT);
-    const frame = page.locator("iframe[data-testid='game-frame']");
-    await expect(frame).toHaveAttribute("src", "/games/cityville/");
-
-    const cookies = await context.cookies();
-    const sessionCookie = cookies.find((c) => c.name === "arcade_session");
-    expect(sessionCookie).toBeDefined();
+    const setCookieHeader = launchRes.headers()["set-cookie"] ?? "";
+    const sessionMatch = setCookieHeader.match(/arcade_session=([^;]+)/);
+    expect(sessionMatch).not.toBeNull();
 
     const gwRes = await request.post(`${CV_BASE}${GATEWAY_PATH}`, {
       headers: {
-        cookie: `arcade_session=${sessionCookie!.value}`,
+        cookie: `arcade_session=${sessionMatch![1]}`,
         "content-type": "application/json",
       },
       data: {
@@ -125,8 +105,6 @@ test.describe("2010s Arcade — Slice 4A CityVille (.NET 10) E2E", () => {
 
     const dbState = await (await request.get(`${CV_BASE}/__test__/db-state`)).json();
     expect(dbState.userIds.some((id: string) => id.startsWith("guest_"))).toBe(false);
-
-    await context.unrouteAll({ behavior: "ignoreErrors" });
   });
 
   test("CityVille enforces active_lease_id 409 fencing and rejects raw user_id", async ({

@@ -30,8 +30,8 @@ export const GAME_CATALOG: readonly GameEntry[] = [
     backend: "JSON POST game server",
     saveModes: "Google cloud saves + ephemeral Guest sessions",
     statusDetail: "Playable now through the same-origin game runtime.",
-    cover: "/covers/social_empires.svg",
-    coverAlt: "Original illustration of a sunny medieval village and castle on green hills.",
+    cover: "/covers/social_empires.webp",
+    coverAlt: "Official Social Empires key art showing a medieval globe world with a castle, ships, and units.",
   },
   {
     slug: "social_wars",
@@ -47,8 +47,8 @@ export const GAME_CATALOG: readonly GameEntry[] = [
     saveModes: "Google cloud saves + ephemeral Guest sessions",
     statusDetail:
       "Playable now through the same-origin game runtime. Note: upstream Ruffle #24594 sprite-SWF loading must be re-verified once the 470 MB asset bundle is uploaded to R2.",
-    cover: "/covers/social_wars.svg",
-    coverAlt: "Original illustration of a futuristic base and dropship on an alien coast.",
+    cover: "/covers/social_wars.webp",
+    coverAlt: "Official Social Wars cover art featuring two military commanders in front of a glowing globe.",
   },
   {
     slug: "empires_and_allies",
@@ -64,8 +64,8 @@ export const GAME_CATALOG: readonly GameEntry[] = [
     saveModes: "Google cloud saves + ephemeral Guest sessions",
     statusDetail:
       "Playable now through the same-origin game runtime. Note: R2 static assets (SWF/XML/sprites) and the upstream 9-slice Ruffle build (ruffle-rs/ruffle#23681) must be uploaded before live browser playback.",
-    cover: "/covers/empires_and_allies.svg",
-    coverAlt: "Original illustration of a coastal military scene with a destroyer and jets at dawn.",
+    cover: "/covers/empires_and_allies.webp",
+    coverAlt: "Empires & Allies official logo over a coastal island base with docks, hangars, and gardens.",
   },
   {
     slug: "farmville_1",
@@ -81,25 +81,8 @@ export const GAME_CATALOG: readonly GameEntry[] = [
     saveModes: "Google cloud saves + ephemeral Guest sessions",
     statusDetail:
       "Playable now through the same-origin game runtime. Note: the 17.81 GiB archive.org WARC bundle exceeds R2's 10 GB free tier and must be pruned or mounted read-only before live asset playback.",
-    cover: "/covers/farmville_1.svg",
-    coverAlt: "Original illustration of a red barn, wheat fields, and tractor under a blue summer sky.",
-  },
-  {
-    slug: "cityville",
-    title: "CityVille",
-    status: "playable",
-    statusLabel: "Playable now",
-    genres: ["City builder", "Social"],
-    tagline: "Grow a quiet town into a busy, bustling city.",
-    description:
-      "A city-building classic backed by a heterogeneous C# / .NET 10 integration host (aligned with besuper/CityVilleDotnet), isolated cityville PostgreSQL EF Core schema, asymmetric JWKS + arcade_session cookie auth, Guest in-memory isolation, and Ruffle AMF #22965 normalization.",
-    runtime: "WebAssembly Ruffle with .NET 10 AMF shim",
-    backend: "C# / .NET 10 + Npgsql EF Core (cityville schema)",
-    saveModes: "Google cloud saves + ephemeral Guest sessions",
-    statusDetail:
-      "Playable now through the same-origin .NET 10 runtime. Note: copyrighted Zynga assets (Game_rev2013.swf, XMLs, assets/) must be uploaded to R2, and upstream Ruffle #22848 UI offsets remain open.",
-    cover: "/covers/cityville.svg",
-    coverAlt: "Original illustration of a cheerful downtown skyline at dusk with a water tower and ferris wheel.",
+    cover: "/covers/farmville_1.webp",
+    coverAlt: "Official classic FarmVille artwork with the wooden sign logo, red barn, crops, duck, and cow.",
   },
 ] as const;
 

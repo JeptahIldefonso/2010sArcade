@@ -17,13 +17,12 @@ describe("game catalog", () => {
     }
   });
 
-  it("lists the documented preservation lineup and marks all five titles playable", () => {
+  it("lists the four Railway-bundled preservation titles and marks all playable", () => {
     expect(GAME_CATALOG.map((game) => game.slug)).toEqual([
       "social_empires",
       "social_wars",
       "empires_and_allies",
       "farmville_1",
-      "cityville",
     ]);
 
     const playable = GAME_CATALOG.filter((game) => game.status === "playable");
@@ -32,18 +31,17 @@ describe("game catalog", () => {
       "social_wars",
       "empires_and_allies",
       "farmville_1",
-      "cityville",
     ]);
     for (const game of playable) {
       expect(game.statusLabel).toBe("Playable now");
     }
   });
 
-  it("resolves known slugs and rejects unknown ones", () => {
+  it("resolves known slugs and rejects unknown or hidden ones", () => {
     expect(getGameBySlug("social_empires")?.title).toBe("Social Empires");
     expect(getGameBySlug("empires_and_allies")?.title).toBe("Empires & Allies");
     expect(getGameBySlug("farmville_1")?.title).toBe("FarmVille 1");
-    expect(getGameBySlug("cityville")?.title).toBe("CityVille");
+    expect(getGameBySlug("cityville")).toBeUndefined();
     expect(getGameBySlug("not-a-game")).toBeUndefined();
   });
 });
