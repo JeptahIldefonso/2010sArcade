@@ -23,10 +23,6 @@ __allies: dict[str, dict[str, Any]] = {}
 __manager: SaveManager | None = None
 
 
-class InvalidSaveException(Exception):
-    """Raised when a loaded save fails basic structural validation."""
-
-
 def _load_static_read_only_data() -> None:
     global __initial_island, __allies
     initial_path = os.path.join(ALLIES_DIR, "initial-island.json")
@@ -60,10 +56,6 @@ _load_static_read_only_data()
 
 def get_initial_island() -> dict[str, Any]:
     return copy.deepcopy(__initial_island)
-
-
-def get_allies() -> dict[str, dict[str, Any]]:
-    return __allies
 
 
 def get_allies_friend() -> list[dict[str, Any]]:
@@ -133,11 +125,6 @@ def open_guest_session(guest_id: str) -> dict[str, Any]:
 
 def session(user_key: str) -> dict[str, Any] | None:
     return get_save_manager().get_session(user_key)
-
-
-def save_session(user_key: str) -> None:
-    """Marks the user's cached empire dirty for write-behind flush (zero disk writes)."""
-    get_save_manager().mark_dirty(user_key)
 
 
 def get_saves() -> list[dict[str, Any]]:

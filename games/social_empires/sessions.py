@@ -162,10 +162,6 @@ def neighbors(USERID: str) -> list[dict[str, Any]]:
     return result
 
 
-def backup_session(USERID: str) -> None:
-    _ = USERID
-
-
 def save_session(USERID: str) -> None:
     """Marks the user's cached village dirty for write-behind flush (zero disk writes)."""
     manager = get_save_manager()

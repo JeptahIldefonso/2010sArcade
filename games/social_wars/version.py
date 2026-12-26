@@ -1,5 +1,3 @@
-from engine import timestamp_now
-
 version_name = "alpha 0.02"
 version_code = "0.02a"
 

@@ -1,7 +1,7 @@
 import math
 import random
 
-from player import session, village, neighbor_uids, neighbor_metadata, save_session
+from player import session, village, neighbor_uids, neighbor_metadata
 from engine import timestamp_now
 import engine
 from items import get_item_by_name

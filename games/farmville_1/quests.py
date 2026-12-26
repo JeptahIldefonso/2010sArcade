@@ -1,6 +1,5 @@
 import os
 import zlib
-import json
 import calendar
 import xmltodict
 
