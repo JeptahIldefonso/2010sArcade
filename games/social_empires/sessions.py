@@ -18,6 +18,7 @@ from constants import Constant
 from save_manager import SaveManager, is_guest_id
 
 __villages: dict[str, dict[str, Any]] = {}
+__neighbors: list[dict[str, Any]] = []
 __initial_village: dict[str, Any] = {}
 __manager: SaveManager | None = None
 
@@ -36,7 +37,7 @@ def is_valid_village(save: dict[str, Any]) -> bool:
 
 
 def _load_static_read_only_villages() -> None:
-    global __initial_village, __villages
+    global __initial_village, __villages, __neighbors
     with open(os.path.join(VILLAGES_DIR, "initial.json"), encoding="utf-8") as fh:
         __initial_village = json.load(fh)
 
@@ -52,6 +53,26 @@ def _load_static_read_only_villages() -> None:
         if uid not in loaded:
             loaded[uid] = village
     __villages = loaded
+
+    cached_neighbors: list[dict[str, Any]] = []
+    for vill in loaded.values():
+        pid = vill["playerInfo"]["pid"]
+        if pid in (
+            Constant.NEIGHBOUR_ARTHUR_GUINEVERE_1,
+            Constant.NEIGHBOUR_ARTHUR_GUINEVERE_2,
+            Constant.NEIGHBOUR_ARTHUR_GUINEVERE_3,
+        ):
+            continue
+        neigh = copy.deepcopy(vill["playerInfo"])
+        m0 = vill["maps"][0]
+        neigh["coins"] = m0["coins"]
+        neigh["xp"] = m0["xp"]
+        neigh["level"] = m0["level"]
+        neigh["stone"] = m0["stone"]
+        neigh["wood"] = m0["wood"]
+        neigh["food"] = m0["food"]
+        cached_neighbors.append(neigh)
+    __neighbors = cached_neighbors
 
 
 _load_static_read_only_villages()
@@ -141,25 +162,7 @@ def fb_friends_str(USERID: str) -> list[dict[str, Any]]:
 
 def neighbors(USERID: str) -> list[dict[str, Any]]:
     _ = USERID
-    result: list[dict[str, Any]] = []
-    for vill in __villages.values():
-        pid = vill["playerInfo"]["pid"]
-        if pid in (
-            Constant.NEIGHBOUR_ARTHUR_GUINEVERE_1,
-            Constant.NEIGHBOUR_ARTHUR_GUINEVERE_2,
-            Constant.NEIGHBOUR_ARTHUR_GUINEVERE_3,
-        ):
-            continue
-        neigh = copy.deepcopy(vill["playerInfo"])
-        m0 = vill["maps"][0]
-        neigh["coins"] = m0["coins"]
-        neigh["xp"] = m0["xp"]
-        neigh["level"] = m0["level"]
-        neigh["stone"] = m0["stone"]
-        neigh["wood"] = m0["wood"]
-        neigh["food"] = m0["food"]
-        result.append(neigh)
-    return result
+    return __neighbors
 
 
 def save_session(USERID: str) -> None:

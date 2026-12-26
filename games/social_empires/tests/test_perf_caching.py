@@ -232,11 +232,31 @@ def test_save_manager_flush_user_supports_zero_copy_snapshot(
         return real_deepcopy(obj, memo)
 
     monkeypatch.setattr(copy, "deepcopy", counting_deepcopy)
+    # Note: FakeCloudSaveStore.write_save deep-copies internally; verify SaveManager itself
+    # passes the live dict without copying by swapping in an identity-recording spy.
+    captured: list[Any] = []
+    orig_write = store.write_save
+
+    def spy_write(
+        uid: uuid.UUID,
+        slug: str,
+        save_data: dict[str, Any],
+        *,
+        lease_id: uuid.UUID | None = None,
+    ) -> Any:
+        captured.append(save_data)
+        store.saves[(uid, slug)] = save_data
+        store.leases[(uid, slug)] = lease_id
+        return None
+
+    monkeypatch.setattr(store, "write_save", spy_write)
     assert manager.flush_user(str(user_a), backup=False, copy_snapshot=False) is True
     assert deepcopy_calls == 0
+    assert captured[0] is save
     assert store.saves[(user_a, "social_empires")]["maps"][0]["coins"] == (
         initial["maps"][0]["coins"] + 50
     )
+    monkeypatch.setattr(store, "write_save", orig_write)
     manager.shutdown()
 
 

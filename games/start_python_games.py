@@ -68,7 +68,7 @@ def _spawn_game(slug: str, port: str, version_env_key: str) -> subprocess.Popen[
         "--workers",
         "1",
         "--threads",
-        env.get("GUNICORN_THREADS", "4"),
+        env.get("GUNICORN_THREADS", "16"),
         "--timeout",
         "60",
         "--worker-tmp-dir",

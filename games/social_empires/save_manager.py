@@ -277,10 +277,11 @@ class SaveManager:
         *,
         raise_on_conflict: bool = True,
         backup: bool = True,
+        copy_snapshot: bool = True,
     ) -> bool:
         if not entry.dirty or self._store is None:
             return False
-        snapshot = copy.deepcopy(entry.data)
+        snapshot = copy.deepcopy(entry.data) if copy_snapshot else entry.data
         try:
             self._store.write_save(
                 entry.user_id,
@@ -306,7 +307,13 @@ class SaveManager:
         entry.dirty = False
         return True
 
-    def flush_user(self, key: str, *, backup: bool = True) -> bool:
+    def flush_user(
+        self,
+        key: str,
+        *,
+        backup: bool = True,
+        copy_snapshot: bool = True,
+    ) -> bool:
         if is_guest_id(key):
             return False
         with self.user_lock(key):
@@ -314,7 +321,12 @@ class SaveManager:
                 entry = self._cloud_cache.get(key)
             if entry is None:
                 return False
-            return self._flush_entry_unlocked(entry, raise_on_conflict=True, backup=backup)
+            return self._flush_entry_unlocked(
+                entry,
+                raise_on_conflict=True,
+                backup=backup,
+                copy_snapshot=copy_snapshot,
+            )
 
     def flush_all(self) -> int:
         with self._meta_lock:

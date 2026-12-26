@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import urllib.error
@@ -121,6 +122,14 @@ def patch_game_config():
 
 print (" [+] Applying config patches and mods...")
 patch_game_config()
+
+__game_config_json_bytes = json.dumps(__game_config, separators=(",", ":")).encode("utf-8")
+__game_config_etag = f'"{hashlib.sha256(__game_config_json_bytes).hexdigest()[:16]}"'
+
+
+def get_game_config_json_bytes() -> tuple[bytes, str]:
+    return __game_config_json_bytes, __game_config_etag
+
 
 def get_game_config() -> dict:
     return __game_config

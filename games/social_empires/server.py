@@ -24,6 +24,7 @@ from constants import Constant
 from engine import timestamp_now
 from flask import (
     Flask,
+    Response,
     g,
     has_request_context,
     jsonify,
@@ -32,7 +33,7 @@ from flask import (
     request,
     send_from_directory,
 )
-from get_game_config import get_game_config
+from get_game_config import get_game_config_json_bytes
 from get_player_info import get_neighbor_info, get_player_info
 from quests import get_quest_map
 from save_manager import SaveManager
@@ -105,7 +106,7 @@ def _init_runtime_manager() -> None:
         return
     import psycopg  # type: ignore[import-not-found]
 
-    conn = psycopg.connect(database_url, autocommit=False)
+    conn = psycopg.connect(database_url, autocommit=True)
     store = CloudSaveStore(conn)
     flush_interval = float(os.environ.get("SAVE_FLUSH_INTERVAL_SECONDS", "30"))
     guest_ttl = float(os.environ.get("GUEST_SESSION_TTL_SECONDS", "1800"))
@@ -276,7 +277,15 @@ def get_game_config_response() -> Any:
         _authenticate()
     except SessionAuthError as exc:
         return _auth_error(exc)
-    return get_game_config()
+    payload, etag = get_game_config_json_bytes()
+    cache_headers = {
+        "ETag": etag,
+        "Cache-Control": "private, max-age=300",
+    }
+    inm = request.headers.get("If-None-Match", "")
+    if inm and any(tag.strip() in (etag, "*") for tag in inm.split(",")):
+        return Response(b"", status=304, headers=cache_headers)
+    return Response(payload, status=200, mimetype="application/json", headers=cache_headers)
 
 
 @app.route(
@@ -304,7 +313,7 @@ def get_player_info_response() -> tuple[Any, int]:
         ):
             return (get_neighbor_info(target_user, map_num), 200)
         if target_user.startswith("100000"):
-            return (get_quest_map(target_user), 200)
+            return get_quest_map(target_user)
         if neighbor_session(target_user) is None:
             return (jsonify({"result": "error", "error": "neighbor_not_found"}), 404)
         return (get_neighbor_info(target_user, map_num), 200)
@@ -355,7 +364,7 @@ def command_response() -> tuple[Any, int]:
             if verified.mode == "user":
                 # Validate active tab lease fencing against backing store on write
                 # while leaving periodic checkpoint backups to the background flusher.
-                manager.flush_user(active_uid, backup=False)
+                manager.flush_user(active_uid, backup=False, copy_snapshot=False)
     except LeaseConflictError as exc:
         return _lease_conflict_error(exc)
 
