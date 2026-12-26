@@ -52,7 +52,10 @@ from version import version_name
 DEFAULT_GAME_VERSION = "SocialEmpires0926bsec.swf"
 DEFAULT_PORT = 5055
 GAME_SLUG = "social_empires"
-RUFFLE_JS_URL = os.environ.get("RUFFLE_JS_URL", "https://unpkg.com/@ruffle-rs/ruffle/ruffle.js")
+DEFAULT_RUFFLE_JS_URL = (
+    "https://unpkg.com/@ruffle-rs/ruffle@0.9.0-nightly.2026.12.24/ruffle.js"
+)
+RUFFLE_JS_URL = os.environ.get("RUFFLE_JS_URL", DEFAULT_RUFFLE_JS_URL)
 
 
 def _normalize_asset_rel_path(path: str) -> str:
