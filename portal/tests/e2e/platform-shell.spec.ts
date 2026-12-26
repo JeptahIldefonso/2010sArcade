@@ -117,6 +117,44 @@ test.describe("2010s Arcade — platform shell and game pages", () => {
     );
   });
 
+  test("active game stage isolates stacking context above paper-fiber-grain and suppresses grain overlay while playing", async ({
+    page,
+  }) => {
+    await page.goto("/game/social_empires");
+
+    const grain = page.locator(".paper-fiber-grain");
+    await expect(grain).toHaveCount(1);
+    const grainDisplayBefore = await grain.evaluate((el) => getComputedStyle(el).display);
+    expect(grainDisplayBefore).not.toBe("none");
+
+    await page.getByRole("button", { name: "Play as Guest" }).click();
+    await expect(page.locator("iframe[data-testid='game-frame']")).toBeVisible();
+
+    const playingMetrics = await page.evaluate(() => {
+      const stageEl = document.querySelector(".game-stage");
+      const grainEl = document.querySelector(".paper-fiber-grain");
+      if (!stageEl || !grainEl) return null;
+      const stageStyle = getComputedStyle(stageEl);
+      const grainStyle = getComputedStyle(grainEl);
+      return {
+        stagePosition: stageStyle.position,
+        stageZIndex: Number(stageStyle.zIndex),
+        stageIsolation: stageStyle.isolation,
+        grainDisplay: grainStyle.display,
+      };
+    });
+    expect(playingMetrics).not.toBeNull();
+    expect(playingMetrics?.stagePosition).toBe("relative");
+    expect(playingMetrics?.stageZIndex).toBeGreaterThan(30);
+    expect(playingMetrics?.stageIsolation).toBe("isolate");
+    expect(playingMetrics?.grainDisplay).toBe("none");
+
+    await page.getByRole("button", { name: /Exit game/i }).click();
+    await expect(page.locator(".game-stage")).toHaveCount(0);
+    const grainDisplayAfter = await grain.evaluate((el) => getComputedStyle(el).display);
+    expect(grainDisplayAfter).not.toBe("none");
+  });
+
   test("CityVille module page is playable and unknown slugs show 404", async ({ page }) => {
     await page.goto("/game/cityville");
     await expect(page.getByRole("heading", { level: 1, name: "CityVille" })).toBeVisible();
