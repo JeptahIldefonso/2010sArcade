@@ -9,15 +9,24 @@ from __future__ import annotations
 import copy
 import json
 import os
+import re
 import threading
+import urllib.error
+import urllib.request
 import uuid
 from typing import Any
 
 from bundle import QUESTS_DIR, VILLAGES_DIR
 from save_manager import SaveManager, is_guest_id
 
+_GAME_SLUG = "social_wars"
+_QUEST_ID_RE = re.compile(r"^100000\d{3}$")
+_MAX_REMOTE_QUESTS = 128
+
 __villages: dict[str, dict[str, Any]] = {}
 __quests: dict[str, dict[str, Any]] = {}
+__missing_quests: set[str] = set()
+_quest_lock = threading.RLock()
 __initial_village: dict[str, Any] = {}
 __manager: SaveManager | None = None
 
@@ -112,13 +121,67 @@ def session(USERID: str) -> dict[str, Any] | None:
     return get_save_manager().get_session(USERID)
 
 
+def _fetch_remote_quest(quest_id: str) -> dict[str, Any] | None:
+    """Fetch a validated quest village map from STATIC_ASSETS_BASE_URL into memory (zero disk writes)."""
+    base_url = os.environ.get("STATIC_ASSETS_BASE_URL", "").strip().rstrip("/")
+    if not base_url or not _QUEST_ID_RE.fullmatch(quest_id):
+        return None
+    with _quest_lock:
+        if quest_id in __quests:
+            return __quests[quest_id]
+        if quest_id in __missing_quests or len(__missing_quests) >= _MAX_REMOTE_QUESTS:
+            return None
+
+    url = f"{base_url}/{_GAME_SLUG}/villages/quest/{quest_id}.json"
+    try:
+        timeout = float(os.environ.get("CONFIG_FETCH_TIMEOUT_SECONDS", "15"))
+    except ValueError:
+        timeout = 15.0
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/json",
+            "User-Agent": "2010s-arcade-backend/1.0",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, UnicodeDecodeError, ValueError):
+        with _quest_lock:
+            if len(__missing_quests) < _MAX_REMOTE_QUESTS:
+                __missing_quests.add(quest_id)
+        return None
+
+    if not isinstance(data, dict) or not is_valid_village(data):
+        with _quest_lock:
+            if len(__missing_quests) < _MAX_REMOTE_QUESTS:
+                __missing_quests.add(quest_id)
+        return None
+    if str(data["playerInfo"].get("pid", "")) != quest_id:
+        with _quest_lock:
+            if len(__missing_quests) < _MAX_REMOTE_QUESTS:
+                __missing_quests.add(quest_id)
+        return None
+
+    with _quest_lock:
+        if len(__quests) < _MAX_REMOTE_QUESTS:
+            __quests[quest_id] = data
+    return data
+
+
 def neighbor_session(USERID: str) -> dict[str, Any] | None:
     assert isinstance(USERID, str)
     # Only static read-only quests and neighbors may be inspected; never expose
     # another active user's or guest's live session from SaveManager.
-    if USERID in __quests:
-        return __quests[USERID]
-    return __villages.get(USERID)
+    with _quest_lock:
+        if USERID in __quests:
+            return __quests[USERID]
+    if USERID in __villages:
+        return __villages[USERID]
+    if _QUEST_ID_RE.fullmatch(USERID):
+        return _fetch_remote_quest(USERID)
+    return None
 
 
 def save_info(USERID: str) -> dict[str, Any]:

@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -44,12 +45,26 @@ SE_VERIFIED_FACTION_ALLOWLIST: tuple[str, ...] = (
     "mod_trolls_shop.json",
 )
 
+# Extended SE packs filtered by local buildingsprites/*.swf when --sprites-dir is set.
+# Applied before core/faction/economy/CashWonder overrides so dedup keeps the latest IDs.
+SE_EXTENDED_ALLOWLIST: tuple[str, ...] = (
+    "Master_Builder_Mod3.0.json",
+    "Dark_orc.json",
+    "Hallowen_mod.json",
+    "Necro_Mod.Json",
+    "More_Decorations_Mod.json",
+    "mod_venzkaizer.json",
+)
+
+SE_ECONOMY_OVERRIDES: tuple[str, ...] = (
+    "farms.json",
+    "CashWonder_Mod.json",
+)
+
 SE_DENYLIST: frozenset[str] = frozenset(
     {
         "sw_soldiers.json",
         "se_sw.json",
-        "cashwonder_mod.json",
-        "master_builder_mod3.0.json",
         "mod_troll_civilization.json",
         "troll_civilization.save.json",
         "mod_extremedragons.json",
@@ -62,6 +77,7 @@ SE_DENYLIST: frozenset[str] = frozenset(
 )
 
 SW_CORE_ALLOWLIST: tuple[str, ...] = ("no_hiring_needed.json",)
+_SW_QUEST_FILENAME_RE = re.compile(r"^100000\d{3}\.json$", re.IGNORECASE)
 
 GAME_SPECS: dict[str, dict[str, Any]] = {
     "social_empires": {
@@ -71,8 +87,11 @@ GAME_SPECS: dict[str, dict[str, Any]] = {
             REPO_ROOT / "games" / "social_empires" / "config" / "game_config_20120826.json",
         ),
         "default_mods_dir": REPO_ROOT / "games" / "social_empires" / "mods",
+        "default_sprites_dir": REPO_ROOT / "games" / "social_empires" / "assets" / "buildingsprites",
         "allowlist": SE_CORE_ALLOWLIST,
         "optional_factions": SE_VERIFIED_FACTION_ALLOWLIST,
+        "extended_mods": SE_EXTENDED_ALLOWLIST,
+        "economy_overrides": SE_ECONOMY_OVERRIDES,
         "denylist": SE_DENYLIST,
     },
     "social_wars": {
@@ -81,8 +100,11 @@ GAME_SPECS: dict[str, dict[str, Any]] = {
             REPO_ROOT / "games" / "social_wars" / "config" / "main.json",
         ),
         "default_mods_dir": REPO_ROOT / "games" / "social_wars" / "mods",
+        "default_sprites_dir": None,
         "allowlist": SW_CORE_ALLOWLIST,
         "optional_factions": (),
+        "extended_mods": (),
+        "economy_overrides": (),
         "denylist": frozenset(),
     },
 }
@@ -241,6 +263,125 @@ def _canonical_mod_key(name: str) -> str:
     return cleaned
 
 
+def _load_sprite_stems(sprites_dir: Path) -> set[str]:
+    if not sprites_dir.is_dir():
+        raise ModPatchError(f"Sprites directory not found: {sprites_dir}")
+    return {
+        entry.stem.lower()
+        for entry in sprites_dir.iterdir()
+        if entry.is_file() and entry.suffix.lower() == ".swf"
+    }
+
+
+def _filter_ops_by_sprites(patch_ops: list[Any], sprite_stems: set[str]) -> tuple[list[Any], int]:
+    """Drop /items add ops whose value.img_name lacks a matching .swf sprite."""
+    filtered: list[Any] = []
+    skipped = 0
+    for op in patch_ops:
+        if isinstance(op, dict) and op.get("op") == "add":
+            path = op.get("path")
+            value = op.get("value")
+            if (
+                isinstance(path, str)
+                and (path == "/items/-" or path.startswith("/items/"))
+                and isinstance(value, dict)
+            ):
+                img_name = value.get("img_name")
+                if (
+                    isinstance(img_name, str)
+                    and img_name.strip()
+                    and img_name.strip().lower() not in sprite_stems
+                ):
+                    skipped += 1
+                    continue
+        filtered.append(op)
+    return filtered, skipped
+
+
+def _apply_cash_wonder_instant(config: dict[str, Any]) -> bool:
+    """Tune Social Empires Cash Wonder (id 1299) so Level 1 players can buy and collect immediately."""
+    items = config.get("items")
+    if not isinstance(items, list):
+        return False
+    updated = False
+    for item in items:
+        if isinstance(item, dict) and str(item.get("id")) == "1299":
+            item["in_store"] = "1"
+            item["cost"] = "100"
+            item["cost_type"] = "g"
+            item["collect"] = "1000"
+            item["collect_type"] = "c"
+            item["activation"] = "5"
+            item["min_level"] = "1"
+            updated = True
+    return updated
+
+
+def _is_valid_sw_quest(data: Any) -> bool:
+    if not isinstance(data, dict):
+        return False
+    player_info = data.get("playerInfo")
+    maps = data.get("maps")
+    if not isinstance(player_info, dict) or not isinstance(maps, list) or "privateState" not in data:
+        return False
+    pid = str(player_info.get("pid", ""))
+    if not re.fullmatch(r"100000\d{3}", pid):
+        return False
+    if not maps:
+        return False
+    for game_map in maps:
+        if not isinstance(game_map, dict):
+            return False
+        if "oil" not in game_map or "steel" not in game_map:
+            return False
+        if "stone" in game_map or "food" in game_map:
+            return False
+        if not isinstance(game_map.get("items"), dict):
+            return False
+    return True
+
+
+def stage_quest_maps(
+    *,
+    game: str,
+    mods_dir: Path,
+    output_dir: Path,
+) -> dict[str, Any]:
+    """Validate and stage Social Wars quest village dicts (100000xxx.json) for R2/B2 upload."""
+    if game != "social_wars":
+        raise ModPatchError(f"Quest staging is only supported for social_wars, got {game!r}")
+    if not mods_dir.is_dir():
+        raise ModPatchError(f"Mods directory not found: {mods_dir}")
+
+    quest_out_dir = output_dir / game / "villages" / "quest"
+    staged: list[str] = []
+    skipped_invalid: list[str] = []
+
+    for entry in sorted(mods_dir.iterdir(), key=lambda p: p.name.lower()):
+        if not entry.is_file() or not _SW_QUEST_FILENAME_RE.fullmatch(entry.name):
+            continue
+        try:
+            payload = json.loads(entry.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            skipped_invalid.append(entry.name)
+            continue
+        if not _is_valid_sw_quest(payload):
+            skipped_invalid.append(entry.name)
+            continue
+        pid = str(payload["playerInfo"]["pid"])
+        quest_out_dir.mkdir(parents=True, exist_ok=True)
+        target = quest_out_dir / f"{pid}.json"
+        target.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        staged.append(entry.name)
+
+    return {
+        "game": game,
+        "output_dir": str(quest_out_dir),
+        "staged": staged,
+        "skipped_invalid": skipped_invalid,
+    }
+
+
 def build_patched_config(
     *,
     game: str,
@@ -249,11 +390,14 @@ def build_patched_config(
     output_path: Path,
     mod_names: list[str],
     skip_missing: bool = False,
+    sprites_dir: Path | None = None,
+    cash_wonder_instant: bool = False,
 ) -> dict[str, Any]:
     """Load base config, enforce denylist, apply RFC 6902 mods, dedupe, and write output JSON."""
     if game not in GAME_SPECS:
         raise ModPatchError(f"Unsupported game: {game!r} (expected one of {sorted(GAME_SPECS)})")
     denylist: frozenset[str] = GAME_SPECS[game]["denylist"]
+    sprite_stems = _load_sprite_stems(sprites_dir) if sprites_dir is not None else None
 
     if not base_config_path.is_file():
         raise ModPatchError(f"Base config not found: {base_config_path}")
@@ -268,6 +412,7 @@ def build_patched_config(
 
     applied: list[str] = []
     skipped: list[str] = []
+    skipped_missing_sprites = 0
 
     for mod_name in mod_names:
         key = _canonical_mod_key(mod_name)
@@ -293,10 +438,17 @@ def build_patched_config(
                 "mission/save JSON dicts cannot be applied to game_config."
             )
 
+        if sprite_stems is not None:
+            patch_ops, dropped = _filter_ops_by_sprites(patch_ops, sprite_stems)
+            skipped_missing_sprites += dropped
+
         config = apply_json_patch(config, patch_ops)
         applied.append(mod_path.name)
 
     duplicates_removed = _remove_duplicate_items(config)
+    cash_wonder_tuned = False
+    if cash_wonder_instant and game == "social_empires":
+        cash_wonder_tuned = _apply_cash_wonder_instant(config)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(config, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -307,7 +459,9 @@ def build_patched_config(
         "output": str(output_path),
         "applied": applied,
         "skipped": skipped,
+        "skipped_missing_sprites": skipped_missing_sprites,
         "duplicates_removed": duplicates_removed,
+        "cash_wonder_instant": cash_wonder_tuned,
         "items_count": len(config.get("items", [])) if isinstance(config.get("items"), list) else 0,
     }
 
@@ -362,34 +516,76 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Skip allowlisted mod files that are absent from --mods-dir instead of failing.",
     )
+    parser.add_argument(
+        "--sprites-dir",
+        type=Path,
+        default=None,
+        help="Optional directory of *.swf building sprites; skips add /items ops with missing sprites.",
+    )
+    parser.add_argument(
+        "--cash-wonder-instant",
+        action="store_true",
+        help="For social_empires, tune Cash Wonder (1299) to 100 coins cost, 1000 cash every 5s, min_level 1.",
+    )
+    parser.add_argument(
+        "--stage-quests",
+        action="store_true",
+        help="For social_wars, validate and stage 100000xxx.json quest maps into <staging>/<game>/villages/quest/.",
+    )
+    parser.add_argument(
+        "--quests-only",
+        action="store_true",
+        help="For social_wars, only stage 100000xxx.json quest maps (skip main.json config patching).",
+    )
     args = parser.parse_args(argv)
 
     spec = GAME_SPECS[args.game]
     base_config_path = args.base_config or _find_default_base_config(args.game)
     mods_dir = args.mods_dir or spec["default_mods_dir"]
     output_path = args.output or (DEFAULT_STAGING_ROOT / args.game / "config" / spec["config_filename"])
+    sprites_dir: Path | None = args.sprites_dir
+    if sprites_dir is None and spec["default_sprites_dir"] is not None:
+        candidate_sprites: Path = spec["default_sprites_dir"]
+        if candidate_sprites.is_dir():
+            sprites_dir = candidate_sprites
 
     if args.mods is not None:
         mod_names = list(args.mods)
-    else:
+    elif args.no_factions:
         mod_names = list(spec["allowlist"])
-        if not args.no_factions:
-            mod_names.extend(spec["optional_factions"])
+    else:
+        mod_names = [
+            *spec["extended_mods"],
+            *spec["optional_factions"],
+            *spec["allowlist"],
+            *spec["economy_overrides"],
+        ]
 
     try:
-        report = build_patched_config(
-            game=args.game,
-            base_config_path=base_config_path,
-            mods_dir=mods_dir,
-            output_path=output_path,
-            mod_names=mod_names,
-            skip_missing=args.skip_missing,
-        )
+        combined: dict[str, Any] = {}
+        if not args.quests_only:
+            combined = build_patched_config(
+                game=args.game,
+                base_config_path=base_config_path,
+                mods_dir=mods_dir,
+                output_path=output_path,
+                mod_names=mod_names,
+                skip_missing=args.skip_missing,
+                sprites_dir=sprites_dir,
+                cash_wonder_instant=args.cash_wonder_instant,
+            )
+        if args.stage_quests or args.quests_only:
+            quest_report = stage_quest_maps(
+                game=args.game,
+                mods_dir=mods_dir,
+                output_dir=DEFAULT_STAGING_ROOT,
+            )
+            combined["quests"] = quest_report
     except ModPatchError as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return 1
 
-    print(json.dumps(report, indent=2))
+    print(json.dumps(combined, indent=2))
     return 0
 
 
