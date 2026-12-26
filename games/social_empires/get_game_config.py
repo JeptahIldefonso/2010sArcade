@@ -1,5 +1,7 @@
 import json
 import os
+import urllib.error
+import urllib.request
 import jsonpatch
 from bundle import MODS_DIR, CONFIG_DIR, CONFIG_PATCH_DIR
 
@@ -9,13 +11,45 @@ _DEFAULT_CONFIG = {
     "missions": [],
 }
 
-_MAIN_CONFIG_PATH = os.path.join(CONFIG_DIR, "game_config_20120826.json")
+_CONFIG_FILENAME = "game_config_20120826.json"
+_GAME_SLUG = "social_empires"
+_MAIN_CONFIG_PATH = os.path.join(CONFIG_DIR, _CONFIG_FILENAME)
+
+
+def _load_remote_config(game_slug: str, filename: str) -> dict | None:
+    """Fetch pre-patched game_config JSON from STATIC_ASSETS_BASE_URL into memory (zero disk writes)."""
+    base_url = os.environ.get("STATIC_ASSETS_BASE_URL", "").strip().rstrip("/")
+    if not base_url:
+        return None
+    url = f"{base_url}/{game_slug}/config/{filename}"
+    try:
+        timeout = float(os.environ.get("CONFIG_FETCH_TIMEOUT_SECONDS", "15"))
+    except ValueError:
+        timeout = 15.0
+    req = urllib.request.Request(url, headers={"Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        if not isinstance(data, dict):
+            print(f" [!] Warning: remote config at {url} was not a JSON object; using empty fallback")
+            return None
+        print(f" [+] Loaded remote config into memory from {url}")
+        return data
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
+        print(f" [!] Warning: failed to fetch remote config {url}: {exc}; using empty fallback")
+        return None
+
+
 if os.path.exists(_MAIN_CONFIG_PATH):
     with open(_MAIN_CONFIG_PATH, "r", encoding="utf-8") as _fh:
         __game_config = json.load(_fh)
 else:
-    print(f" [!] Warning: missing {_MAIN_CONFIG_PATH}; using empty fallback config")
-    __game_config = {k: list(v) for k, v in _DEFAULT_CONFIG.items()}
+    _remote_config = _load_remote_config(_GAME_SLUG, _CONFIG_FILENAME)
+    if _remote_config is not None:
+        __game_config = _remote_config
+    else:
+        print(f" [!] Warning: missing {_MAIN_CONFIG_PATH}; using empty fallback config")
+        __game_config = {k: list(v) for k, v in _DEFAULT_CONFIG.items()}
 
 def remove_duplicate_items():
     indexes = {}
