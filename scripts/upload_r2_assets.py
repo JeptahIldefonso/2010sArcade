@@ -18,9 +18,11 @@ import re
 import shutil
 import sys
 import tarfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -78,6 +80,7 @@ REQUIRED_R2_ENV = (
     "R2_SECRET_ACCESS_KEY",
     "R2_BUCKET",
 )
+_B2_ENDPOINT_RE = re.compile(r"^s3\.([a-z0-9-]+)\.backblazeb2\.com$", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -86,13 +89,19 @@ class R2Config:
     access_key_id: str
     secret_access_key: str
     bucket: str
+    endpoint_url: str = ""
+    region: str = "auto"
 
     @property
     def host(self) -> str:
+        if self.endpoint_url:
+            return urllib.parse.urlsplit(self.endpoint_url).netloc
         return f"{self.account_id}.r2.cloudflarestorage.com"
 
     @property
     def endpoint(self) -> str:
+        if self.endpoint_url:
+            return self.endpoint_url.rstrip("/")
         return f"https://{self.host}"
 
 
@@ -205,16 +214,46 @@ def build_cors_policy(app_domain: str) -> list[dict[str, Any]]:
     ]
 
 
+def _normalize_s3_endpoint(raw_endpoint: str) -> str:
+    endpoint = raw_endpoint.strip().rstrip("/")
+    parsed = urllib.parse.urlsplit(endpoint)
+    if parsed.scheme != "https" or not parsed.netloc or parsed.path or parsed.query or parsed.fragment:
+        raise RuntimeError(
+            f"Invalid S3_ENDPOINT (expected https://<host> with no path/query): {raw_endpoint!r}"
+        )
+    return f"{parsed.scheme}://{parsed.netloc}"
+
+
 def load_r2_config(env: dict[str, str] | None = None) -> R2Config:
     source = os.environ if env is None else env
-    missing = [name for name in REQUIRED_R2_ENV if not source.get(name, "").strip()]
+    raw_endpoint = source.get("S3_ENDPOINT", "").strip()
+    endpoint_url = _normalize_s3_endpoint(raw_endpoint) if raw_endpoint else ""
+
+    required = (
+        ("R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
+        if endpoint_url
+        else REQUIRED_R2_ENV
+    )
+    missing = [name for name in required if not source.get(name, "").strip()]
     if missing:
-        raise RuntimeError(f"Missing required R2 environment variables: {', '.join(missing)}")
+        raise RuntimeError(f"Missing required R2/S3 environment variables: {', '.join(missing)}")
+
+    region = source.get("S3_REGION", "").strip()
+    if not region and endpoint_url:
+        host = urllib.parse.urlsplit(endpoint_url).hostname or ""
+        match = _B2_ENDPOINT_RE.match(host)
+        region = match.group(1) if match else "auto"
+    if not region:
+        region = "auto"
+
+    account_id = source.get("R2_ACCOUNT_ID", "").strip() or region
     return R2Config(
-        account_id=source["R2_ACCOUNT_ID"].strip(),
+        account_id=account_id,
         access_key_id=source["R2_ACCESS_KEY_ID"].strip(),
         secret_access_key=source["R2_SECRET_ACCESS_KEY"].strip(),
         bucket=source["R2_BUCKET"].strip(),
+        endpoint_url=endpoint_url,
+        region=region,
     )
 
 
@@ -387,8 +426,9 @@ def sign_r2_request(
     body: bytes = b"",
     extra_headers: dict[str, str] | None = None,
     amz_date: str | None = None,
+    query_params: dict[str, str] | None = None,
 ) -> dict[str, str]:
-    """Build AWS Signature Version 4 headers for Cloudflare R2 (region='auto', service='s3')."""
+    """Build AWS Signature Version 4 headers for R2 or custom S3 endpoints (service='s3')."""
     now_str = amz_date or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     date_stamp = now_str[:8]
     payload_hash = hashlib.sha256(body).hexdigest()
@@ -401,17 +441,25 @@ def sign_r2_request(
     if extra_headers:
         headers.update(extra_headers)
 
-    canonical_uri = "/" + urllib.parse.quote(f"{cfg.bucket}/{object_key.lstrip('/')}", safe="/")
+    stripped_key = object_key.lstrip("/")
+    raw_uri = f"{cfg.bucket}/{stripped_key}" if stripped_key else cfg.bucket
+    canonical_uri = "/" + urllib.parse.quote(raw_uri, safe="/")
+    canonical_query = ""
+    if query_params:
+        canonical_query = "&".join(
+            f"{urllib.parse.quote(k, safe='')}={urllib.parse.quote(v, safe='')}"
+            for k, v in sorted(query_params.items())
+        )
     lower_headers = {k.lower(): " ".join(v.strip().split()) for k, v in headers.items()}
     sorted_keys = sorted(lower_headers)
     canonical_headers = "".join(f"{k}:{lower_headers[k]}\n" for k in sorted_keys)
     signed_headers = ";".join(sorted_keys)
 
     canonical_request = (
-        f"{method.upper()}\n{canonical_uri}\n\n"
+        f"{method.upper()}\n{canonical_uri}\n{canonical_query}\n"
         f"{canonical_headers}\n{signed_headers}\n{payload_hash}"
     )
-    credential_scope = f"{date_stamp}/auto/s3/aws4_request"
+    credential_scope = f"{date_stamp}/{cfg.region}/s3/aws4_request"
     string_to_sign = "\n".join(
         [
             "AWS4-HMAC-SHA256",
@@ -420,7 +468,7 @@ def sign_r2_request(
             hashlib.sha256(canonical_request.encode("utf-8")).hexdigest(),
         ]
     )
-    signing_key = _sigv4_signing_key(cfg.secret_access_key, date_stamp, "auto", "s3")
+    signing_key = _sigv4_signing_key(cfg.secret_access_key, date_stamp, cfg.region, "s3")
     signature = hmac.new(signing_key, string_to_sign.encode("utf-8"), hashlib.sha256).hexdigest()
 
     headers["Authorization"] = (
@@ -430,28 +478,98 @@ def sign_r2_request(
     return headers
 
 
-class R2HttpClient:
-    """Minimal S3-compatible HTTPS client for Cloudflare R2."""
+_RETRYABLE_HTTP_CODES = frozenset({429, 500, 502, 503, 504})
+_S3_NS = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}
 
-    def __init__(self, cfg: R2Config, timeout_s: int = 60) -> None:
+
+class R2HttpClient:
+    """Minimal S3-compatible HTTPS client for R2 and Backblaze B2 with retries."""
+
+    def __init__(self, cfg: R2Config, timeout_s: int = 180, max_retries: int = 5) -> None:
         self._cfg = cfg
         self._timeout_s = timeout_s
+        self._max_retries = max_retries
 
     def _object_url(self, key: str) -> str:
-        encoded_path = urllib.parse.quote(f"{self._cfg.bucket}/{key.lstrip('/')}", safe="/")
+        stripped = key.lstrip("/")
+        raw = f"{self._cfg.bucket}/{stripped}" if stripped else self._cfg.bucket
+        encoded_path = urllib.parse.quote(raw, safe="/")
         return f"{self._cfg.endpoint}/{encoded_path}"
 
+    def _sleep_backoff(self, attempt: int) -> None:
+        time.sleep(min(2.0**attempt, 16.0))
+
+    def list_objects(self, prefix: str) -> dict[str, int]:
+        """Return {key: size} for all objects under prefix via ListObjectsV2."""
+        found: dict[str, int] = {}
+        continuation_token: str | None = None
+        while True:
+            params: dict[str, str] = {"list-type": "2", "prefix": prefix}
+            if continuation_token:
+                params["continuation-token"] = continuation_token
+            qs = "&".join(
+                f"{urllib.parse.quote(k, safe='')}={urllib.parse.quote(v, safe='')}"
+                for k, v in sorted(params.items())
+            )
+            url = f"{self._object_url('')}?{qs}"
+            xml_bytes = b""
+            for attempt in range(self._max_retries + 1):
+                headers = sign_r2_request(
+                    cfg=self._cfg,
+                    method="GET",
+                    object_key="",
+                    query_params=params,
+                )
+                req = urllib.request.Request(url, headers=headers, method="GET")
+                try:
+                    with urllib.request.urlopen(req, timeout=self._timeout_s) as resp:
+                        xml_bytes = resp.read()
+                    break
+                except urllib.error.HTTPError as exc:
+                    if exc.code in _RETRYABLE_HTTP_CODES and attempt < self._max_retries:
+                        self._sleep_backoff(attempt)
+                        continue
+                    raise
+                except (urllib.error.URLError, TimeoutError, OSError):
+                    if attempt < self._max_retries:
+                        self._sleep_backoff(attempt)
+                        continue
+                    raise
+            root = ET.fromstring(xml_bytes)
+            for item in root.findall("s3:Contents", _S3_NS):
+                key = item.findtext("s3:Key", "", _S3_NS)
+                size_str = item.findtext("s3:Size", "0", _S3_NS)
+                if key:
+                    found[key] = int(size_str)
+            is_truncated = root.findtext("s3:IsTruncated", "false", _S3_NS).lower() == "true"
+            if not is_truncated:
+                break
+            continuation_token = root.findtext("s3:NextContinuationToken", None, _S3_NS)
+            if not continuation_token:
+                break
+        return found
+
     def head_exists(self, key: str, expected_size: int) -> bool:
-        headers = sign_r2_request(cfg=self._cfg, method="HEAD", object_key=key)
-        req = urllib.request.Request(self._object_url(key), headers=headers, method="HEAD")
-        try:
-            with urllib.request.urlopen(req, timeout=self._timeout_s) as resp:
-                content_length = resp.headers.get("Content-Length")
-                return content_length is not None and int(content_length) == expected_size
-        except urllib.error.HTTPError as exc:
-            if exc.code == 404:
-                return False
-            raise
+        for attempt in range(self._max_retries + 1):
+            headers = sign_r2_request(cfg=self._cfg, method="HEAD", object_key=key)
+            req = urllib.request.Request(self._object_url(key), headers=headers, method="HEAD")
+            try:
+                with urllib.request.urlopen(req, timeout=self._timeout_s) as resp:
+                    content_length = resp.headers.get("Content-Length")
+                    return content_length is not None and int(content_length) == expected_size
+            except urllib.error.HTTPError as exc:
+                if exc.code == 404:
+                    return False
+                if exc.code in _RETRYABLE_HTTP_CODES and attempt < self._max_retries:
+                    self._sleep_backoff(attempt)
+                    continue
+                raise
+            except (urllib.error.URLError, TimeoutError, OSError):
+                if attempt < self._max_retries:
+                    self._sleep_backoff(attempt)
+                    continue
+                raise
+        return False
 
     def put_object(
         self,
@@ -460,26 +578,39 @@ class R2HttpClient:
         content_type: str,
         cache_control: str,
     ) -> None:
-        headers = sign_r2_request(
-            cfg=self._cfg,
-            method="PUT",
-            object_key=key,
-            body=data,
-            extra_headers={
-                "Content-Type": content_type,
-                "Cache-Control": cache_control,
-                "Content-Length": str(len(data)),
-            },
-        )
-        req = urllib.request.Request(
-            self._object_url(key),
-            data=data,
-            headers=headers,
-            method="PUT",
-        )
-        with urllib.request.urlopen(req, timeout=self._timeout_s) as resp:
-            if resp.status not in (200, 201, 204):
-                raise RuntimeError(f"Unexpected R2 upload status {resp.status} for {key}")
+        for attempt in range(self._max_retries + 1):
+            headers = sign_r2_request(
+                cfg=self._cfg,
+                method="PUT",
+                object_key=key,
+                body=data,
+                extra_headers={
+                    "Content-Type": content_type,
+                    "Cache-Control": cache_control,
+                    "Content-Length": str(len(data)),
+                },
+            )
+            req = urllib.request.Request(
+                self._object_url(key),
+                data=data,
+                headers=headers,
+                method="PUT",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=self._timeout_s) as resp:
+                    if resp.status not in (200, 201, 204):
+                        raise RuntimeError(f"Unexpected R2 upload status {resp.status} for {key}")
+                    return
+            except urllib.error.HTTPError as exc:
+                if exc.code in _RETRYABLE_HTTP_CODES and attempt < self._max_retries:
+                    self._sleep_backoff(attempt)
+                    continue
+                raise
+            except (urllib.error.URLError, TimeoutError, OSError):
+                if attempt < self._max_retries:
+                    self._sleep_backoff(attempt)
+                    continue
+                raise
 
 
 def upload_plan(
@@ -501,9 +632,26 @@ def upload_plan(
     if client is None:
         raise ValueError("ObjectStoreClient is required when dry_run=False")
 
+    existing_sizes: dict[str, int] | None = None
+    if skip_existing:
+        list_fn = getattr(client, "list_objects", None)
+        if callable(list_fn):
+            raw_existing = list_fn(f"{plan.prefix}/")
+            if isinstance(raw_existing, dict):
+                existing_sizes = raw_existing
+                print(
+                    f"[upload] Found {len(existing_sizes)} existing objects under {plan.prefix}/",
+                    file=sys.stderr,
+                    flush=True,
+                )
+
     def _process(entry: AssetEntry) -> str:
-        if skip_existing and client.head_exists(entry.object_key, entry.size):
-            return "skipped"
+        if skip_existing:
+            if existing_sizes is not None:
+                if existing_sizes.get(entry.object_key) == entry.size:
+                    return "skipped"
+            elif client.head_exists(entry.object_key, entry.size):
+                return "skipped"
         client.put_object(
             entry.object_key,
             entry.read_bytes(),
@@ -514,21 +662,37 @@ def upload_plan(
 
     uploaded = 0
     skipped = 0
+    done = 0
+    total_entries = len(plan.entries)
     max_workers = max(1, workers)
     if max_workers == 1:
         for entry in plan.entries:
             result = _process(entry)
+            done += 1
             if result == "skipped":
                 skipped += 1
             else:
                 uploaded += 1
+            if done % 250 == 0 or done == total_entries:
+                print(
+                    f"[upload] {done}/{total_entries} (uploaded={uploaded}, skipped={skipped})",
+                    file=sys.stderr,
+                    flush=True,
+                )
     else:
         with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
             for result in pool.map(_process, plan.entries):
+                done += 1
                 if result == "skipped":
                     skipped += 1
                 else:
                     uploaded += 1
+                if done % 250 == 0 or done == total_entries:
+                    print(
+                        f"[upload] {done}/{total_entries} (uploaded={uploaded}, skipped={skipped})",
+                        file=sys.stderr,
+                        flush=True,
+                    )
 
     return {
         "planned": len(plan.entries),

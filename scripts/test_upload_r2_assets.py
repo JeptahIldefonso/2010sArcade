@@ -172,3 +172,64 @@ def test_sigv4_headers_include_required_fields() -> None:
     assert "x-amz-content-sha256" in headers
     assert "x-amz-date" in headers
     assert "SECRETEXAMPLE" not in headers["Authorization"]
+
+
+def test_load_r2_config_supports_custom_s3_endpoint_and_b2_region() -> None:
+    import upload_r2_assets as mod
+
+    cfg = mod.load_r2_config(
+        {
+            "S3_ENDPOINT": "https://s3.us-west-004.backblazeb2.com/",
+            "R2_ACCESS_KEY_ID": "key123",
+            "R2_SECRET_ACCESS_KEY": "secret123",
+            "R2_BUCKET": "2010s-arcade-assets",
+        }
+    )
+    assert cfg.endpoint == "https://s3.us-west-004.backblazeb2.com"
+    assert cfg.host == "s3.us-west-004.backblazeb2.com"
+    assert cfg.region == "us-west-004"
+    assert cfg.bucket == "2010s-arcade-assets"
+
+    headers = mod.sign_r2_request(
+        cfg=cfg,
+        method="PUT",
+        object_key="social_empires/config/game_config_20120826.json",
+        body=b"{}",
+        extra_headers={"Content-Type": "application/json"},
+        amz_date="20261226T120000Z",
+    )
+    assert headers["Host"] == "s3.us-west-004.backblazeb2.com"
+    assert headers["Authorization"].startswith(
+        "AWS4-HMAC-SHA256 Credential=key123/20261226/us-west-004/s3/aws4_request"
+    )
+
+    cfg_override = mod.load_r2_config(
+        {
+            "S3_ENDPOINT": "https://s3.custom.example.com",
+            "S3_REGION": "eu-central-1",
+            "R2_ACCESS_KEY_ID": "key123",
+            "R2_SECRET_ACCESS_KEY": "secret123",
+            "R2_BUCKET": "arcade-assets",
+        }
+    )
+    assert cfg_override.region == "eu-central-1"
+    assert cfg_override.host == "s3.custom.example.com"
+
+
+def test_load_r2_config_rejects_invalid_s3_endpoint() -> None:
+    import upload_r2_assets as mod
+
+    for bad in (
+        "http://s3.us-west-004.backblazeb2.com",
+        "https://s3.us-west-004.backblazeb2.com/bucket",
+        "https://s3.us-west-004.backblazeb2.com?foo=1",
+    ):
+        with pytest.raises(RuntimeError, match="Invalid S3_ENDPOINT"):
+            mod.load_r2_config(
+                {
+                    "S3_ENDPOINT": bad,
+                    "R2_ACCESS_KEY_ID": "k",
+                    "R2_SECRET_ACCESS_KEY": "s",
+                    "R2_BUCKET": "b",
+                }
+            )

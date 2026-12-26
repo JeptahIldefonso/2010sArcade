@@ -26,7 +26,13 @@ def _load_remote_config(game_slug: str, filename: str) -> dict | None:
         timeout = float(os.environ.get("CONFIG_FETCH_TIMEOUT_SECONDS", "15"))
     except ValueError:
         timeout = 15.0
-    req = urllib.request.Request(url, headers={"Accept": "application/json"})
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/json",
+            "User-Agent": "2010s-arcade-backend/1.0",
+        },
+    )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
