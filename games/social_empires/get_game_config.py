@@ -3,7 +3,19 @@ import os
 import jsonpatch
 from bundle import MODS_DIR, CONFIG_DIR, CONFIG_PATCH_DIR
 
-__game_config = json.load(open(os.path.join(CONFIG_DIR, "game_config_20120826.json"), 'r', encoding='utf-8'))
+_DEFAULT_CONFIG = {
+    "items": [],
+    "levels": [],
+    "missions": [],
+}
+
+_MAIN_CONFIG_PATH = os.path.join(CONFIG_DIR, "game_config_20120826.json")
+if os.path.exists(_MAIN_CONFIG_PATH):
+    with open(_MAIN_CONFIG_PATH, "r", encoding="utf-8") as _fh:
+        __game_config = json.load(_fh)
+else:
+    print(f" [!] Warning: missing {_MAIN_CONFIG_PATH}; using empty fallback config")
+    __game_config = {k: list(v) for k, v in _DEFAULT_CONFIG.items()}
 
 def remove_duplicate_items():
     indexes = {}
@@ -39,12 +51,13 @@ def patch_game_config():
 
     # Apply patches
 
-    for patch_file in os.listdir(CONFIG_PATCH_DIR):
-        if patch_file.endswith(".json"):
-            f = os.path.join(CONFIG_PATCH_DIR, patch_file)
-            apply_config_patch(f)
-            patch = patch_file.replace(".json", "")
-            print(" * Patch applied:", patch)
+    if os.path.isdir(CONFIG_PATCH_DIR):
+        for patch_file in os.listdir(CONFIG_PATCH_DIR):
+            if patch_file.endswith(".json"):
+                f = os.path.join(CONFIG_PATCH_DIR, patch_file)
+                apply_config_patch(f)
+                patch = patch_file.replace(".json", "")
+                print(" * Patch applied:", patch)
 
     # Apply mods
 
