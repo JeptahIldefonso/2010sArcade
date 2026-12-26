@@ -11,6 +11,7 @@
 ## Unverified Discovery (Clone & Inspect Before Scoping)
 - [ ] **ChefVille** (`Natlies/RaiseTheBars`) — Verify public repo access, runtime, save format, and license.
 - [ ] **CastleVille** (`Natlies/raidthecastle`) — Verify public repo access, runtime, save format, and license.
+- [ ] **Tetris Battle** (`youwayx/tetris-battle`) — Python + Pygame desktop app (not Flash/Ruffle); evaluate Pygbag/WASM or Canvas/JS port separately.
 
 ## Platform, Ops & Auth Follow-Ups
 - [x] **Automated DB Backups:** Nightly encrypted `pg_dump` via GitHub Actions (Supabase Free has no automatic backups) + 3-day keep-alive ping (Slice 2C).
