@@ -58,12 +58,13 @@ jobs:
           backup_file="arcade-db-${timestamp}.dump.gpg"
           trap 'rm -f "$backup_file"' ERR
 
-          # --schema=public avoids Supabase-managed auth/storage/realtime schemas.
+          # --schema=public --schema=cityville avoids Supabase-managed auth/storage/realtime schemas.
           # Omit --no-acl so strict REVOKE ALL / GRANT SELECT rules are preserved.
           /usr/lib/postgresql/17/bin/pg_dump \
             --dbname="${DATABASE_URL}" \
             --format=custom \
             --schema=public \
+            --schema=cityville \
             --no-owner \
             | gpg \
                 --batch \

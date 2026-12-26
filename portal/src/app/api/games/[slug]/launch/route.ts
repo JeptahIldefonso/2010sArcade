@@ -19,7 +19,8 @@ export async function POST(
 ): Promise<Response> {
   const { slug } = await context.params;
   const secretKeyHex = process.env.APP_SECRET_KEY ?? "";
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const supabaseUrl =
+    process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 
   if (!secretKeyHex || !supabaseUrl) {
     return new Response(

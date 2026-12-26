@@ -51,8 +51,9 @@ services:
       context: ./portal
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-https://YOUR_PROJECT_REF.supabase.co}
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-YOUR_SUPABASE_ANON_KEY}
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?NEXT_PUBLIC_SUPABASE_URL must be set in .env}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}}
     restart: unless-stopped
     read_only: true
     tmpfs:
@@ -63,9 +64,13 @@ services:
       - ALL
     environment:
       NODE_ENV: production
-      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-https://YOUR_PROJECT_REF.supabase.co}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-YOUR_SUPABASE_ANON_KEY}
-      APP_SECRET_KEY: ${APP_SECRET_KEY:-REPLACE_WITH_64_HEX_CHARS}
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?NEXT_PUBLIC_SUPABASE_URL must be set in .env}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}}
+      # Server-only secret key for POST /api/saves/[slug]/restore (never pass as build arg / NEXT_PUBLIC_).
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:-}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:?APP_SECRET_KEY must be set to 64 hex chars in .env}
     expose:
       - "3000"
     healthcheck:
@@ -96,7 +101,7 @@ services:
     environment:
       HOST: "0.0.0.0"
       PORT: "5055"
-      APP_SECRET_KEY: ${APP_SECRET_KEY:-REPLACE_WITH_64_HEX_CHARS}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:?APP_SECRET_KEY must be set to 64 hex chars in .env}
       DATABASE_URL: ${DATABASE_URL:-}
       STATIC_ASSETS_BASE_URL: ${STATIC_ASSETS_BASE_URL:-}
       RUFFLE_JS_URL: ${RUFFLE_JS_URL:-https://unpkg.com/@ruffle-rs/ruffle/ruffle.js}
@@ -134,7 +139,7 @@ services:
     environment:
       HOST: "0.0.0.0"
       PORT: "5056"
-      APP_SECRET_KEY: ${APP_SECRET_KEY:-REPLACE_WITH_64_HEX_CHARS}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:?APP_SECRET_KEY must be set to 64 hex chars in .env}
       DATABASE_URL: ${DATABASE_URL:-}
       STATIC_ASSETS_BASE_URL: ${STATIC_ASSETS_BASE_URL:-}
       RUFFLE_JS_URL: ${RUFFLE_JS_URL:-https://unpkg.com/@ruffle-rs/ruffle/ruffle.js}
@@ -172,7 +177,7 @@ services:
     environment:
       HOST: "0.0.0.0"
       PORT: "5058"
-      APP_SECRET_KEY: ${APP_SECRET_KEY:-REPLACE_WITH_64_HEX_CHARS}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:?APP_SECRET_KEY must be set to 64 hex chars in .env}
       DATABASE_URL: ${DATABASE_URL:-}
       STATIC_ASSETS_BASE_URL: ${STATIC_ASSETS_BASE_URL:-}
       RUFFLE_JS_URL: ${RUFFLE_JS_URL:-https://unpkg.com/@ruffle-rs/ruffle/ruffle.js}
@@ -210,7 +215,7 @@ services:
     environment:
       HOST: "0.0.0.0"
       PORT: "5057"
-      APP_SECRET_KEY: ${APP_SECRET_KEY:-REPLACE_WITH_64_HEX_CHARS}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:?APP_SECRET_KEY must be set to 64 hex chars in .env}
       DATABASE_URL: ${DATABASE_URL:-}
       STATIC_ASSETS_BASE_URL: ${STATIC_ASSETS_BASE_URL:-}
       RUFFLE_JS_URL: ${RUFFLE_JS_URL:-https://unpkg.com/@ruffle-rs/ruffle/ruffle.js}
@@ -248,7 +253,7 @@ services:
       HOST: "0.0.0.0"
       PORT: "5059"
       ASPNETCORE_URLS: "http://0.0.0.0:5059"
-      APP_SECRET_KEY: ${APP_SECRET_KEY:-REPLACE_WITH_64_HEX_CHARS}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:?APP_SECRET_KEY must be set to 64 hex chars in .env}
       DATABASE_URL: ${DATABASE_URL:-}
       STATIC_ASSETS_BASE_URL: ${STATIC_ASSETS_BASE_URL:-}
       RUFFLE_JS_URL: ${RUFFLE_JS_URL:-https://unpkg.com/@ruffle-rs/ruffle/ruffle.js}
