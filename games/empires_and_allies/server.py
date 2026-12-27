@@ -135,7 +135,7 @@ def _init_runtime_manager() -> None:
         return
     import psycopg  # type: ignore[import-not-found]
 
-    conn = psycopg.connect(database_url, autocommit=False)
+    conn = psycopg.connect(database_url, autocommit=True)
     store = CloudSaveStore(conn)
     flush_interval = float(os.environ.get("SAVE_FLUSH_INTERVAL_SECONDS", "30"))
     guest_ttl = float(os.environ.get("GUEST_SESSION_TTL_SECONDS", "1800"))
@@ -417,6 +417,7 @@ def crossdomain() -> Any:
     return send_from_directory(STUB_DIR, "crossdomain.xml")
 
 
+@app.route("/record_stats.php", methods=["GET", "POST"])
 @app.route("/127.0.0.1record_stats.php", methods=["GET", "POST"])
 def record_stats() -> tuple[str, int]:
     return ("", 204)
@@ -468,7 +469,10 @@ def quest_settings_file() -> Any:
 
 @app.route("/nullassets/<path:path>")
 def null_assets(path: str) -> Any:
-    return _serve_static_asset(f"assets/sol_assets_octdict/{path}")
+    return _serve_static_asset(
+        f"assets/{path}",
+        fallback_rel_path=f"assets/sol_assets_octdict/assets/{path}",
+    )
 
 
 @app.route("/assets/<path:path>")
