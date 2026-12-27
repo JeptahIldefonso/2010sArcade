@@ -50,7 +50,7 @@ from sessions import (
 )
 from version import version_name
 
-DEFAULT_GAME_VERSION = "SocialEmpires0926bsec.swf"
+DEFAULT_GAME_VERSION = "SocialEmpires1.0.2sec.swf"
 DEFAULT_PORT = 5055
 GAME_SLUG = "social_empires"
 DEFAULT_RUFFLE_JS_URL = (
@@ -228,6 +228,18 @@ def css(path: str) -> Any:
 
 
 ## GAME STATIC (read-only local assets or Cloudflare R2 redirect — zero disk writes)
+
+
+@app.route("/default01.static.socialpointgames.com/static/socialempires/swf/03122012_projectiles.swf")
+def similar_03122012_projectiles() -> Any:
+    return _serve_static_asset("swf/20130417_projectiles.swf")
+
+
+@app.route(
+    "/default01.static.socialpointgames.com/static/socialempires/swf/30112012_magicParticles.swf"
+)
+def similar_30112012_magicParticles() -> Any:
+    return _serve_static_asset("swf/121009_magicParticles.swf")
 
 
 @app.route("/default01.static.socialpointgames.com/static/socialempires/swf/05122012_projectiles.swf")
