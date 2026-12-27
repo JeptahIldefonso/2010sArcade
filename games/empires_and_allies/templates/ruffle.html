@@ -2,10 +2,70 @@
 <html lang="en">
 <head>
     <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title id="pageTitle">Empires &amp; Allies</title>
-    <link rel="shortcut icon" href="img/icon.png"/>
-    <link rel="icon" type="image/png" href="img/icon.png"/>
     <script src="{{ RUFFLE_JS_URL }}"></script>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #161615;
+            color: #f5f3ed;
+            font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+        }
+        .shell {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            background: #161615;
+            contain: layout paint;
+        }
+        #guest-caution-banner {
+            flex: 0 0 auto;
+            padding: 6px 12px;
+            background: #272213;
+            border-bottom: 1px solid #6b5520;
+            color: #f6e7bd;
+            font-size: 12px;
+            line-height: 1.35;
+            text-align: center;
+        }
+        #ruffle {
+            position: relative;
+            flex: 1 1 auto;
+            width: 100%;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #161615;
+            overflow: hidden;
+        }
+        .stage-clip {
+            position: relative;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            aspect-ratio: 960 / 640;
+            overflow: hidden;
+            contain: layout paint;
+            background: #161615;
+        }
+        .stage-clip ruffle-player,
+        .stage-clip ruffle-embed,
+        .stage-clip ruffle-object {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
     <script>
         function getUserInfo() {
             return {
@@ -28,23 +88,19 @@
         }
     </script>
 </head>
-<body style="font-family: 'IBM Plex Sans', sans-serif; margin: 0; background: #161615; color: #f5f3ed;">
-    <center>
+<body>
+    <div class="shell">
         {% if IS_GUEST %}
-        <div id="guest-caution-banner" role="status" aria-live="polite" style="width: 960px; margin-top: 12px; padding: 8px 12px; background: #fff3cd; border: 1px solid #d39e00; color: #533f03; font-size: 10pt;">
+        <div id="guest-caution-banner" role="status" aria-live="polite">
             Playing as Guest — progress will not be saved. Sign in with Google to save your progress to the cloud.
         </div>
         {% endif %}
-        <div id="header" style="width: 960px; margin: 10px 0;">
-            {% if IS_GUEST %}
-            <span>Playing as <b>Guest</b> lvl {{ save_info.level }}</span>
-            {% else %}
-            <span>Playing as <b>{{ save_info.worldName }}</b> lvl {{ save_info.level }}</span>
-            {% endif %}
-        </div>
         <!-- Upstream Ruffle notes: 9-slice scaling PR ruffle-rs/ruffle#23681 & AMF bugs #24697/#22965 -->
-        <div id="ruffle" style="width: 960px; height: 640px;"></div>
-        <script>
+        <div id="ruffle" aria-label="Empires &amp; Allies Flash player">
+            <div id="stage-clip" class="stage-clip"></div>
+        </div>
+    </div>
+    <script>
             window.RufflePlayer = window.RufflePlayer || {};
             // Rewrites AMF0 ECMA arrays -> strict arrays on requests and expands AMF0 0x07 references on responses.
             function rteFixAmf0(u8, expandRefs, stats) {
@@ -148,20 +204,27 @@
                 };
             })();
             (function () {
-                if (!window.RufflePlayer || typeof window.RufflePlayer.newest !== "function") return;
+                var container = document.getElementById("stage-clip");
+                if (!window.RufflePlayer || typeof window.RufflePlayer.newest !== "function") {
+                    container.textContent = "Failed to initialize Ruffle WebAssembly player.";
+                    return;
+                }
                 var gameBase = window.location.origin + "/games/empires_and_allies";
                 window.RufflePlayer.config = { autoplay: "on", logLevel: "warn", splashScreen: false };
                 var ruffle = (typeof window.RufflePlayer.local === "function" && window.RufflePlayer.local()) || window.RufflePlayer.newest();
-                var player = Object.assign(document.getElementById("ruffle").appendChild(ruffle.createPlayer()), {
-                    width: 960,
-                    height: 640,
-                    style: "width: 960px; height: 640px; background-color: #333399;"
-                });
+                var player = ruffle.createPlayer();
+                player.style.width = "100%";
+                player.style.height = "100%";
+                player.style.backgroundColor = "#161615";
+                container.appendChild(player);
                 player.load({
                     url: gameBase + "/files/empire-s.assets.zgncdn.com/assets/109338/" + encodeURIComponent({{ GAME_SWF_FILE | tojson }}),
                     backgroundColor: "#333399",
                     allowScriptAccess: true,
                     allowFullscreen: true,
+                    unmuteOverlay: "hidden",
+                    letterbox: "on",
+                    scale: "showAll",
                     maxExecutionDuration: 60,
                     parameters: [
                         "serverTime={{ time }}",
@@ -179,6 +242,5 @@
                 });
             })();
         </script>
-    </center>
 </body>
 </html>
