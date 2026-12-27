@@ -210,7 +210,12 @@
                     return;
                 }
                 var gameBase = window.location.origin + "/games/empires_and_allies";
-                window.RufflePlayer.config = { autoplay: "on", logLevel: "warn", splashScreen: false };
+                window.RufflePlayer.config = {
+                    autoplay: "on",
+                    logLevel: "warn",
+                    splashScreen: false{% if RUFFLE_PUBLIC_PATH %},
+                    publicPath: {{ RUFFLE_PUBLIC_PATH | tojson }}{% endif %}
+                };
                 var ruffle = (typeof window.RufflePlayer.local === "function" && window.RufflePlayer.local()) || window.RufflePlayer.newest();
                 var player = ruffle.createPlayer();
                 player.style.width = "100%";

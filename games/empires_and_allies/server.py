@@ -396,6 +396,17 @@ def ruffle() -> Any:
             info = save_info(active_uid)
     except LeaseConflictError as exc:
         return _lease_conflict_error(exc)
+    static_base = os.environ.get("STATIC_ASSETS_BASE_URL", "").strip().rstrip("/")
+    ea_ruffle_url = os.environ.get("EA_RUFFLE_JS_URL", "").strip()
+    if ea_ruffle_url:
+        ruffle_js_url = ea_ruffle_url
+        ruffle_public_path = ""
+    elif static_base:
+        ruffle_public_path = f"{static_base}/{GAME_SLUG}/ruffle/"
+        ruffle_js_url = f"{ruffle_public_path}ruffle.js"
+    else:
+        ruffle_js_url = RUFFLE_JS_URL
+        ruffle_public_path = ""
     return render_template(
         "ruffle.html",
         time=datetime.now(timezone.utc).timestamp(),
@@ -406,7 +417,8 @@ def ruffle() -> Any:
         allies=get_allies_friend(),
         app_friends=get_allies_id(),
         picture="img/avatars/blank.png",
-        RUFFLE_JS_URL=RUFFLE_JS_URL,
+        RUFFLE_JS_URL=ruffle_js_url,
+        RUFFLE_PUBLIC_PATH=ruffle_public_path,
         GAME_SWF_FILE=GAME_SWF_FILE,
         IS_GUEST=(verified.mode == "guest"),
     )
