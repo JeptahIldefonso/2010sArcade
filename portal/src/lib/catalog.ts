@@ -70,8 +70,8 @@ export const GAME_CATALOG: readonly GameEntry[] = [
   {
     slug: "farmville_1",
     title: "FarmVille 1",
-    status: "playable",
-    statusLabel: "Playable now",
+    status: "in_preservation",
+    statusLabel: "In preservation",
     genres: ["Farming", "Social"],
     tagline: "Plant, harvest, and grow a farm alongside your neighbors.",
     description:
@@ -80,7 +80,7 @@ export const GAME_CATALOG: readonly GameEntry[] = [
     backend: "PyAMF / AMF0-AMF3 game server",
     saveModes: "Google cloud saves + ephemeral Guest sessions",
     statusDetail:
-      "Playable now through the same-origin game runtime. Note: the 17.81 GiB archive.org WARC bundle exceeds R2's 10 GB free tier and must be pruned or mounted read-only before live asset playback.",
+      "Currently in preservation while the 17.81 GiB archive.org WARC bundle is pruned and staged for live asset playback.",
     cover: "/covers/farmville_1.webp",
     coverAlt: "Official classic FarmVille artwork with the wooden sign logo, red barn, crops, duck, and cow.",
   },

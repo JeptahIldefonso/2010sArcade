@@ -17,7 +17,7 @@ describe("game catalog", () => {
     }
   });
 
-  it("lists the four Railway-bundled preservation titles and marks all playable", () => {
+  it("lists the four Railway-bundled preservation titles and marks three playable", () => {
     expect(GAME_CATALOG.map((game) => game.slug)).toEqual([
       "social_empires",
       "social_wars",
@@ -30,10 +30,15 @@ describe("game catalog", () => {
       "social_empires",
       "social_wars",
       "empires_and_allies",
-      "farmville_1",
     ]);
     for (const game of playable) {
       expect(game.statusLabel).toBe("Playable now");
+    }
+
+    const inPreservation = GAME_CATALOG.filter((game) => game.status === "in_preservation");
+    expect(inPreservation.map((game) => game.slug)).toEqual(["farmville_1"]);
+    for (const game of inPreservation) {
+      expect(game.statusLabel).toBe("In preservation");
     }
   });
 

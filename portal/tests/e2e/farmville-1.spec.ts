@@ -2,14 +2,12 @@ import crypto from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { expect, test, type APIRequestContext, type BrowserContext } from "@playwright/test";
+import { expect, test, type APIRequestContext } from "@playwright/test";
 
 const SECRET_HEX = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 const FV_PORT = 5060;
 const FV_BASE = `http://127.0.0.1:${FV_PORT}`;
 const GATEWAY_PATH = "/flashservices/gateway.php";
-const GUEST_BANNER_TEXT =
-  "Playing as Guest — progress will not be saved. Sign in with Google to save your progress to the cloud.";
 
 function signUserCookie(userId: string, leaseId: string): string {
   const payload = {
@@ -95,21 +93,6 @@ async function waitForHealth(request: APIRequestContext, url: string, timeoutMs 
   throw new Error(`Timed out waiting for ${url}`);
 }
 
-async function routeGameProxy(context: BrowserContext) {
-  await context.route("**/games/farmville_1/**", async (route) => {
-    const req = route.request();
-    const url = new URL(req.url());
-    if (url.pathname.startsWith("/api/")) {
-      await route.continue();
-      return;
-    }
-    const upstreamPath = url.pathname.replace(/^\/games\/farmville_1/, "") || "/";
-    const upstreamUrl = `${FV_BASE}${upstreamPath}${url.search}`;
-    const response = await route.fetch({ url: upstreamUrl });
-    await route.fulfill({ response });
-  });
-}
-
 test.describe("2010s Arcade — Slice 3D FarmVille 1 E2E", () => {
   let fvProcess: ChildProcess | null = null;
 
@@ -140,32 +123,32 @@ test.describe("2010s Arcade — Slice 3D FarmVille 1 E2E", () => {
     fvProcess = null;
   });
 
-  test("/game/farmville_1 shows Playable now, launches /games/farmville_1/, and Guest writes zero DB rows", async ({
+  test("/game/farmville_1 shows In preservation while backend guest launch writes zero DB rows", async ({
     page,
-    context,
     request,
   }) => {
-    await routeGameProxy(context);
     await page.goto("/game/farmville_1");
 
     await expect(page.getByRole("heading", { level: 1, name: "FarmVille 1" })).toBeVisible();
-    await expect(page.getByText("Playable now").first()).toBeVisible();
+    await expect(page.getByText("In preservation").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Play as Guest" })).toHaveCount(0);
 
-    const playGuest = page.getByRole("button", { name: "Play as Guest" });
-    await expect(playGuest).toBeVisible();
-    await playGuest.click();
+    const launchRes = await request.post("/api/games/farmville_1/launch", {
+      headers: { "content-type": "application/json" },
+      data: { mode: "guest" },
+    });
+    expect(launchRes.status()).toBe(200);
+    const launchJson = await launchRes.json();
+    expect(launchJson.mode).toBe("guest");
+    expect(launchJson.launchUrl).toBe("/games/farmville_1/");
 
-    await expect(page.getByTestId("guest-caution-banner")).toContainText(GUEST_BANNER_TEXT);
-    const frame = page.locator("iframe[data-testid='game-frame']");
-    await expect(frame).toHaveAttribute("src", "/games/farmville_1/");
-
-    const cookies = await context.cookies();
-    const sessionCookie = cookies.find((c) => c.name === "arcade_session");
-    expect(sessionCookie).toBeDefined();
+    const setCookieHeader = launchRes.headers()["set-cookie"] ?? "";
+    const sessionMatch = setCookieHeader.match(/arcade_session=([^;]+)/);
+    expect(sessionMatch).not.toBeNull();
 
     const amfRes = await request.post(`${FV_BASE}${GATEWAY_PATH}`, {
       headers: {
-        cookie: `arcade_session=${sessionCookie!.value}`,
+        cookie: `arcade_session=${sessionMatch![1]}`,
         "content-type": "application/x-amf",
       },
       data: encodeFvAmf0Batch([
@@ -181,8 +164,6 @@ test.describe("2010s Arcade — Slice 3D FarmVille 1 E2E", () => {
     expect(
       dbState.call_log.some((entry: { user_id: string }) => entry.user_id.startsWith("guest_")),
     ).toBe(false);
-
-    await context.unrouteAll({ behavior: "ignoreErrors" });
   });
 
   test("FarmVille 1 enforces active_lease_id 409 fencing across tabs", async ({ request }) => {

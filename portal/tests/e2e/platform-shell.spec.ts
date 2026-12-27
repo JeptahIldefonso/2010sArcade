@@ -40,7 +40,7 @@ test.describe("2010s Arcade — platform shell and game pages", () => {
     }
 
     await expect(page.locator(".game-card")).toHaveCount(4);
-    await expect(page.locator(".game-card[data-status='playable']")).toHaveCount(4);
+    await expect(page.locator(".game-card[data-status='playable']")).toHaveCount(3);
     await expect(page.locator(".game-card[data-status='playable']").nth(0)).toContainText(
       "Social Empires",
     );
@@ -50,7 +50,8 @@ test.describe("2010s Arcade — platform shell and game pages", () => {
     await expect(page.locator(".game-card[data-status='playable']").nth(2)).toContainText(
       "Empires & Allies",
     );
-    await expect(page.locator(".game-card[data-status='playable']").nth(3)).toContainText(
+    await expect(page.locator(".game-card[data-status='in_preservation']")).toHaveCount(1);
+    await expect(page.locator(".game-card[data-status='in_preservation']").nth(0)).toContainText(
       "FarmVille 1",
     );
 
@@ -73,11 +74,14 @@ test.describe("2010s Arcade — platform shell and game pages", () => {
     await expect(page.locator(".game-card")).toHaveCount(4);
 
     await page.getByRole("button", { name: "Playable now" }).click();
-    await expect(page.locator(".game-card")).toHaveCount(4);
+    await expect(page.locator(".game-card")).toHaveCount(3);
     await expect(page.locator(".game-card").nth(0)).toContainText("Empires & Allies");
-    await expect(page.locator(".game-card").nth(1)).toContainText("FarmVille 1");
-    await expect(page.locator(".game-card").nth(2)).toContainText("Social Empires");
-    await expect(page.locator(".game-card").nth(3)).toContainText("Social Wars");
+    await expect(page.locator(".game-card").nth(1)).toContainText("Social Empires");
+    await expect(page.locator(".game-card").nth(2)).toContainText("Social Wars");
+
+    await page.getByRole("button", { name: "In preservation" }).click();
+    await expect(page.locator(".game-card")).toHaveCount(1);
+    await expect(page.locator(".game-card").nth(0)).toContainText("FarmVille 1");
 
     await page.getByRole("button", { name: "All", exact: true }).click();
     await page.getByLabel("Search games").fill("farm");
