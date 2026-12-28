@@ -7,9 +7,10 @@ import zlib
 from typing import Any
 
 import pyamf
-from bundle import XML_DIR
+from bundle import CURATED_DIR, XML_DIR
 from pyamf.amf3 import TYPE_OBJECT
 
+CURATED_ITEMS_AMF = os.path.join(CURATED_DIR, "items_opt.amf")
 ITEMS_AMF = os.path.join(XML_DIR, "gz", "v855038", "items_opt.amf")
 
 _cached_items: dict[str, Any] = {"settings": {"items": {"item": []}}}
@@ -17,11 +18,12 @@ _cached_items: dict[str, Any] = {"settings": {"items": {"item": []}}}
 
 def load_items() -> None:
     global _cached_items
-    if not os.path.isfile(ITEMS_AMF):
-        print(f" * items_opt.amf not found at {ITEMS_AMF}; running with empty item catalog.")
+    path = CURATED_ITEMS_AMF if os.path.isfile(CURATED_ITEMS_AMF) else ITEMS_AMF
+    if not os.path.isfile(path):
+        print(f" * items_opt.amf not found at {path}; running with empty item catalog.")
         _cached_items = {"settings": {"items": {"item": []}}}
         return
-    with open(ITEMS_AMF, "rb") as fh:
+    with open(path, "rb") as fh:
         raw = fh.read()
     decompressed = zlib.decompress(raw)
     assert decompressed[:1] == TYPE_OBJECT
