@@ -36,6 +36,7 @@ from avatar import load_avatar
 from bundle import (
     ASSETHASH_DIR,
     ASSETS_DIR,
+    CURATED_DIR,
     EMBEDS_DIR,
     PATCHED_ASSETS_DIR,
     TEMPLATES_DIR,
@@ -99,6 +100,12 @@ def build_static_asset_url(path: str, base_url: str | None = None) -> str | None
     return f"{resolved_base}/{GAME_SLUG}/{rel_path}"
 
 
+def _redirect_with_query(remote_url: str) -> Any:
+    query = request.query_string.decode("utf-8", errors="ignore")
+    target = f"{remote_url}?{query}" if query else remote_url
+    return redirect(target, code=302)
+
+
 def _serve_prefixed_asset(
     prefix: str,
     local_dir: str,
@@ -113,7 +120,7 @@ def _serve_prefixed_asset(
     except ValueError:
         return ("", 400)
     if remote_url is not None:
-        return redirect(remote_url, code=302)
+        return _redirect_with_query(remote_url)
     full_path = os.path.join(local_dir, normalized)
     if os.path.isfile(full_path):
         return send_from_directory(local_dir, normalized, mimetype=mimetype)
@@ -130,7 +137,7 @@ def _init_runtime_manager() -> None:
         return
     import psycopg  # type: ignore[import-not-found]
 
-    conn = psycopg.connect(database_url, autocommit=False)
+    conn = psycopg.connect(database_url, autocommit=True)
     store = CloudSaveStore(conn)
     flush_interval = float(os.environ.get("SAVE_FLUSH_INTERVAL_SECONDS", "30"))
     guest_ttl = float(os.environ.get("GUEST_SESSION_TTL_SECONDS", "1800"))
@@ -275,7 +282,7 @@ def patched_preloader() -> Any:
     except ValueError:
         return ("", 400)
     if remote_url is not None:
-        return redirect(remote_url, code=302)
+        return _redirect_with_query(remote_url)
     full_path = os.path.join(PATCHED_ASSETS_DIR, "FV_Preloader_mod.swf")
     if os.path.isfile(full_path):
         return send_from_directory(PATCHED_ASSETS_DIR, "FV_Preloader_mod.swf")
@@ -290,6 +297,15 @@ def embeds(path: str) -> Any:
 @app.route("/assethash/<path:path>", methods=["GET"])
 def assethash_path(path: str) -> Any:
     return _serve_prefixed_asset("assethash", ASSETHASH_DIR, path, mimetype="application/x-amf")
+
+
+@app.route("/xml/gz/v855038/items_opt.amf", methods=["GET"])
+def curated_items_opt() -> Any:
+    """Serve the committed curated items catalog so Ruffle doesn't freeze on all 111k items."""
+    curated_path = os.path.join(CURATED_DIR, "items_opt.amf")
+    if os.path.isfile(curated_path):
+        return send_from_directory(CURATED_DIR, "items_opt.amf", mimetype="application/x-amf")
+    return _serve_prefixed_asset("xml", XML_DIR, "gz/v855038/items_opt.amf", mimetype="application/x-amf")
 
 
 @app.route("/xml/<path:path>", methods=["GET"])
@@ -324,9 +340,14 @@ def assets(path: str) -> Any:
 
 @app.route("/masterysigns/v1/masterysign_items.amf.gz", methods=["GET"])
 def stub_masterysign_items() -> Any:
+    # Valid empty AMF3 dynamic object (0x0A = object marker, 0x0B = inline
+    # object traits, 0x01 = empty class name, 0x01 = end of dynamic members),
+    # gzipped behind Content-Encoding: gzip like the original CDN asset. The
+    # client's URLLoader receives the decoded bytes and calls readObject()
+    # without a try/catch, so empty bytes stall FarmGameSettingsInit.
     gzipped = io.BytesIO()
     with gzip.GzipFile(fileobj=gzipped, mode="wb") as gz:
-        gz.write(b"")
+        gz.write(b"\x0a\x0b\x01\x01")
     return Response(
         gzipped.getvalue(),
         mimetype="application/x-amf",
